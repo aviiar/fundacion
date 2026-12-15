@@ -58,7 +58,7 @@ export function Programs() {
 
         {/* Tarjetas: carrusel en el celular, dos columnas desde tablet */}
         <ul
-          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-8 [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-8 [&::-webkit-scrollbar]:hidden"
           aria-label="Nuestras iniciativas"
         >
           {site.unique.map((u, i) => (
