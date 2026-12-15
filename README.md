@@ -10,7 +10,7 @@ Next.js 16 · React 19 · Tailwind CSS 4 · listo para Vercel.
 
 | Ruta | Qué es |
 | --- | --- |
-| `/` | Home: portada, quiénes somos, misión, Festejos de Últimas Quimios y Caravanas Doradas, qué otras cosas hacemos, impacto en vivo, donación, empresas (sponsors, equipo, propuesta de alianza), transparencia, cierre, preguntas frecuentes y contacto |
+| `/` | Home resumida, una pantalla por sección: portada, quiénes somos y misión, qué hacemos (Festejos de Últimas Quimios, Caravanas Doradas y más), impacto en vivo y donación, empresas y transparencia, preguntas frecuentes y contacto |
 | `/marca` | Manual de marca: esencia, logotipo, color, tipografía, elementos gráficos, fotografía, voz y tono, aplicaciones y descargas. Botón “Descargar PDF”. |
 | `/gracias` | Vuelta desde Mercado Pago (aprobado, pendiente, error, mensual) |
 | `/api/donar` | `POST { amount, frequency: "unica" \| "mensual" }` → `{ url }` del checkout de Mercado Pago |

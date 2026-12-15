@@ -1,11 +1,10 @@
 import { site } from "@/content/site";
 import { Hero, Marquee } from "@/components/Hero";
-import { About, Mission } from "@/components/About";
-import { More, Unique } from "@/components/Initiatives";
-import { LiveImpact } from "@/components/LiveImpact";
-import { Donate } from "@/components/Donate";
-import { Alliance, Transparency } from "@/components/Alliance";
-import { Closing, Faq } from "@/components/Closing";
+import { About } from "@/components/About";
+import { Programs } from "@/components/Initiatives";
+import { Support } from "@/components/Support";
+import { Alliance } from "@/components/Alliance";
+import { Faq } from "@/components/Faq";
 
 export default function Home() {
   const jsonLd = {
@@ -26,14 +25,9 @@ export default function Home() {
       <Hero />
       <Marquee />
       <About />
-      <Mission />
-      <Unique />
-      <More />
-      <LiveImpact />
-      <Donate />
+      <Programs />
+      <Support />
       <Alliance />
-      <Transparency />
-      <Closing />
       <Faq />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>

@@ -24,7 +24,7 @@ const HEADLINE: { w: string; hl?: boolean }[] = [
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-28 md:px-10 md:pb-24 md:pt-36" aria-labelledby="hero-title">
+    <section className="relative overflow-hidden px-5 pb-14 pt-24 md:px-10 md:pt-32 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-8 lg:pt-28" aria-labelledby="hero-title">
       {/* Línea negra que atraviesa la portada, como en la presentación */}
       <Reveal
         as="span"
@@ -33,7 +33,7 @@ export function Hero() {
         style={{ "--d": "500ms" } as CSSProperties}
       />
 
-      <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
+      <div className="relative mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-16 lg:grid-cols-12 lg:items-center lg:gap-10">
         <Reveal className="flex flex-col lg:col-span-7 lg:pr-10">
           <p className="label reveal flex items-center gap-3">
             <Ribbon className="h-8 w-auto" />
@@ -45,7 +45,7 @@ export function Hero() {
 
           <h1
             id="hero-title"
-            className="display mt-8 text-[clamp(1.9rem,8.6vw,4rem)] !leading-[1] sm:text-[clamp(3rem,7.4vw,5rem)] lg:text-[clamp(3rem,4.7vw,5.1rem)]"
+            className="display mt-6 text-[clamp(1.85rem,8.4vw,4rem)] !leading-[1] sm:text-[clamp(3rem,7.4vw,5rem)] lg:mt-6 lg:text-[clamp(2.6rem,min(4.4vw,7.2svh),4.8rem)]"
           >
             {HEADLINE.map(({ w, hl }, i) => (
               <span key={i}>
@@ -62,30 +62,30 @@ export function Hero() {
             <Heart className="beat ml-1 inline-block size-[0.62em] align-[-0.02em] text-rojo" />
           </h1>
 
-          <p className="reveal mt-8 max-w-[52ch] text-lg leading-relaxed text-tinta/80 md:text-xl" style={{ "--d": "650ms" } as CSSProperties}>
+          <p className="reveal mt-6 max-w-[48ch] text-base leading-relaxed text-tinta/80 md:text-xl lg:mt-6 lg:text-lg xl:text-xl" style={{ "--d": "650ms" } as CSSProperties}>
             {site.hero.lead}
           </p>
 
-          <div className="reveal mt-10 flex flex-wrap gap-4" style={{ "--d": "750ms" } as CSSProperties}>
-            <Link href="/#donar" className="btn btn-rojo text-base !px-6 !py-4">
+          <div className="reveal mt-8 flex flex-wrap gap-3 sm:gap-4 lg:mt-10" style={{ "--d": "750ms" } as CSSProperties}>
+            <Link href="/#donar" className="btn btn-rojo !px-5 !py-3.5 text-sm sm:text-base md:!px-6 md:!py-4">
               Donar ahora
               <Arrow className="arrow size-5" />
             </Link>
-            <Link href="/#empresas" className="btn btn-blanco text-base !px-6 !py-4" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
+            <Link href="/#empresas" className="btn btn-blanco !px-5 !py-3.5 text-sm sm:text-base md:!px-6 md:!py-4" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
               Sumá tu empresa
             </Link>
           </div>
         </Reveal>
 
-        <div className="relative lg:col-span-5 lg:pt-16">
-          <div className="relative mx-auto max-w-[520px] lg:ml-auto lg:mr-4">
+        <div className="relative lg:col-span-5 lg:pt-8">
+          <div className="relative mx-auto max-w-[520px] lg:ml-auto lg:mr-4 lg:w-[min(420px,calc((100svh_-_20rem)*0.8))]">
             <Photo
               src={abrazo}
               alt="Dos voluntarias con polleras de tul abrazan a una nena con tutú celeste."
               priority
-              aspect="aspect-[4/5]"
+              aspect="aspect-[4/3] lg:aspect-[4/5]"
               corner="br"
-              position="50% 35%"
+              position="50% 30%"
               sizes="(min-width: 1024px) 34vw, (min-width: 640px) 520px, 92vw"
             />
 
@@ -96,10 +96,10 @@ export function Hero() {
               aria-hidden="true"
               priority
               sizes="160px"
-              className="wave pointer-events-none absolute -right-1 -top-[4.6rem] z-10 h-auto w-[6.5rem] md:-right-6 md:-top-[5.6rem] md:w-[8rem]"
+              className="wave pointer-events-none absolute -right-1 -top-[4.2rem] z-10 h-auto w-[5.75rem] md:-right-6 md:-top-[5.2rem] md:w-[7.25rem] lg:[@media(max-height:820px)]:-top-[3.9rem] lg:[@media(max-height:820px)]:w-[5.5rem]"
             />
 
-            <div className="relative z-10 -mt-20 mr-8 max-w-[19rem] sm:-ml-10 lg:-ml-16">
+            <div className="relative z-10 -mt-14 mr-8 max-w-[19rem] sm:-mt-20 sm:-ml-10 lg:-ml-20">
               <HeroLiveCard />
             </div>
           </div>
