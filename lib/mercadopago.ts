@@ -1,6 +1,8 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { site } from "@/content/site";
+import { padrinos, type Combo, type Perfil } from "@/content/padrinos";
+import { montosDelReparto, type Reparto } from "./padrinos";
 import type { LiveTotals } from "./types";
 
 // MP_API_BASE solo para pruebas locales con un servidor simulado.
@@ -14,7 +16,7 @@ const env = {
   campaignStart: process.env.CAMPAIGN_START,
   /** Meta en ARS. Por defecto la de content/site.ts. */
   goal: Number(process.env.CAMPAIGN_GOAL) || site.campaign.goal,
-  /** Si es "true", solo cuenta donaciones hechas desde la web (no todos los cobros de la cuenta). */
+  /** Si es "true", solo cuenta donaciones y padrinazgos hechos desde la web (no todos los cobros de la cuenta). */
   onlyWeb: process.env.MP_SOLO_WEB === "true",
   /** Montos recibidos fuera de Mercado Pago (transferencias a otros bancos, efectivo) ya conciliados. */
   offlineTotal: Number(process.env.OFFLINE_TOTAL) || 0,
@@ -26,6 +28,9 @@ const env = {
 };
 
 export const isMercadoPagoConfigured = () => Boolean(env.token);
+
+/** Referencias que crea la web: "don-…" (donación) y "pad-…" (padrino). */
+const isWebReference = (ref: string | null) => Boolean(ref && /^(don|pad)-/.test(ref));
 
 /** checkout = API de Mercado Pago · link = solo link de pago · off = sin conectar */
 export type PaymentsMode = "checkout" | "link" | "off";
@@ -102,7 +107,7 @@ export async function getLiveTotals(): Promise<LiveTotals> {
 
     for (const p of data.results) {
       if (p.currency_id !== "ARS") continue;
-      if (env.onlyWeb && !p.external_reference?.startsWith("don-")) continue;
+      if (env.onlyWeb && !isWebReference(p.external_reference)) continue;
       const net = p.transaction_amount - (p.transaction_amount_refunded ?? 0);
       if (net <= 0) continue;
       total += net;
@@ -153,6 +158,8 @@ function demoTotals(): LiveTotals {
 
 type Preference = { id: string; init_point: string; sandbox_init_point: string };
 
+const STATEMENT = site.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 22);
+
 /** Crea un checkout de Mercado Pago para una donación única. */
 export async function createDonationCheckout(amount: number, origin: string) {
   const isPublic = origin.startsWith("https://");
@@ -173,7 +180,7 @@ export async function createDonationCheckout(amount: number, origin: string) {
         },
       ],
       external_reference: reference,
-      statement_descriptor: site.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 22),
+      statement_descriptor: STATEMENT,
       back_urls: {
         success: `${origin}/gracias?estado=ok`,
         pending: `${origin}/gracias?estado=pendiente`,
@@ -183,6 +190,52 @@ export async function createDonationCheckout(amount: number, origin: string) {
         ? { auto_return: "approved", notification_url: `${origin}/api/webhooks/mercadopago?source_news=webhooks` }
         : {}),
       metadata: { origen: "web", campania: site.campaign.name },
+    }),
+  });
+  return pref.init_point;
+}
+
+/**
+ * Padrino: pago único por un año, en cuotas si quien dona quiere.
+ * Cada categoría del reparto va como un ítem, así el detalle del cobro en
+ * Mercado Pago muestra a quién se apadrinó y en qué se usa cada parte.
+ */
+export async function createSponsorCheckout(opts: { perfil: Perfil; combo: Combo; reparto: Reparto; origin: string }) {
+  const { perfil, combo, reparto, origin } = opts;
+  const isPublic = origin.startsWith("https://");
+  const reference = `pad-${perfil.id}-${randomUUID()}`;
+  const partes = montosDelReparto(combo.amount, reparto);
+  const pref = await mp<Preference>("/checkout/preferences", {
+    method: "POST",
+    headers: { "X-Idempotency-Key": reference },
+    body: JSON.stringify({
+      items: partes.map((p) => ({
+        id: `padrino-${p.id}`,
+        title: `${p.label} para ${perfil.nombre} · 1 año (${p.pct} %)`,
+        description: `Combo padrino ${combo.name} · ${site.legalName}`,
+        category_id: "donations",
+        quantity: 1,
+        currency_id: "ARS",
+        unit_price: p.monto,
+      })),
+      external_reference: reference,
+      statement_descriptor: STATEMENT,
+      payment_methods: { installments: padrinos.cuotas },
+      back_urls: {
+        success: `${origin}/gracias?estado=padrino&ahijado=${perfil.id}`,
+        pending: `${origin}/gracias?estado=pendiente`,
+        failure: `${origin}/gracias?estado=error`,
+      },
+      ...(isPublic
+        ? { auto_return: "approved", notification_url: `${origin}/api/webhooks/mercadopago?source_news=webhooks` }
+        : {}),
+      metadata: {
+        origen: "web",
+        tipo: "padrino",
+        ahijado: perfil.id,
+        combo: combo.id,
+        reparto: partes.map((p) => `${p.id}:${p.pct}`).join(","),
+      },
     }),
   });
   return pref.init_point;
@@ -449,7 +502,27 @@ export async function getConnectionStatus(): Promise<ConnectionStatus> {
         : "Se activa con el token.",
   });
 
-  // 8 · Link de respaldo
+  // 8 · Padrinos
+  checks.push(
+    padrinos.ejemplo
+      ? {
+          id: "padrinos",
+          label: "Padrinos",
+          state: "warn",
+          detail:
+            "Los perfiles son de ejemplo: la web no cobra padrinazgos y ofrece escribir por WhatsApp. Cargá los reales (con autorización de cada familia) en content/padrinos.ts y poné ejemplo: false.",
+        }
+      : {
+          id: "padrinos",
+          label: "Padrinos",
+          state: env.token ? "ok" : "off",
+          detail: env.token
+            ? `${padrinos.perfiles.length} perfiles · pago único en hasta ${padrinos.cuotas} cuotas; el reparto se ve en el detalle de cada cobro.`
+            : "Se activa con el token. Mientras tanto ofrece escribir por WhatsApp.",
+        },
+  );
+
+  // 9 · Link de respaldo
   if (env.paymentLink) {
     checks.push({
       id: "link",

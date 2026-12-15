@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import personaje from "@/public/brand/personaje-corazon.png";
 import { Arrow, Heart, Ribbon, Rich } from "@/components/ui";
+import { perfilPorId } from "@/lib/padrinos";
 
 export const metadata: Metadata = {
   title: "Gracias",
@@ -15,6 +16,10 @@ const STATES = {
   ok: {
     title: "¡*Gracias*!",
     text: "Tu donación ya está sumada al contador. En unos minutos te llega el comprobante de Mercado Pago por email.",
+  },
+  padrino: {
+    title: "¡Gracias por *apadrinar*!",
+    text: "Gracias por acompañar a {nombre} durante todo un año. En unos minutos te llega el comprobante de Mercado Pago por email.",
   },
   mensual: {
     title: "Sos parte, *todos* los meses.",
@@ -35,17 +40,23 @@ type Estado = keyof typeof STATES;
 export default async function Gracias({
   searchParams,
 }: {
-  searchParams: Promise<{ estado?: string; status?: string; collection_status?: string }>;
+  searchParams: Promise<{ estado?: string; status?: string; collection_status?: string; ahijado?: string }>;
 }) {
   const sp = await searchParams;
   const mp = sp.collection_status ?? sp.status;
   let estado: Estado = (sp.estado as Estado) in STATES ? (sp.estado as Estado) : "ok";
   if (mp === "rejected" || mp === "null") estado = "error";
   if (mp === "pending" || mp === "in_process") estado = "pendiente";
-  const s = STATES[estado];
-  const success = estado === "ok" || estado === "mensual";
+  if (estado === "padrino" && !perfilPorId(sp.ahijado)) estado = "ok";
+  const nombre = perfilPorId(sp.ahijado)?.nombre ?? "";
+  const s = { ...STATES[estado], text: STATES[estado].text.replace("{nombre}", nombre) };
+  const success = estado === "ok" || estado === "mensual" || estado === "padrino";
 
-  const share = encodeURIComponent(`Acabo de donar a ${site.legalName}. Sumate vos también: ${site.url}`);
+  const share = encodeURIComponent(
+    estado === "padrino"
+      ? `Ahora acompaño a un chico durante un año con ${site.legalName}. Sumate vos también: ${site.url}/#padrinos`
+      : `Acabo de donar a ${site.legalName}. Sumate vos también: ${site.url}`,
+  );
 
   return (
     <section className="relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-20 pt-32 md:px-10">

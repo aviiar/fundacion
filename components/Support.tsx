@@ -26,10 +26,13 @@ export function Support() {
           </Reveal>
         </div>
 
-        <Reveal self delay={120} id="donar" className="scroll-mt-28 lg:col-span-6 xl:col-span-5">
-          <DonateCard />
-          {site.transfer && <Transfer t={site.transfer} />}
-        </Reveal>
+        {/* El ancla va en un contenedor sin animación: así el salto a #donar cae justo debajo del encabezado. */}
+        <div id="donar" className="lg:col-span-6 xl:col-span-5">
+          <Reveal self delay={120}>
+            <DonateCard />
+            {site.transfer && <Transfer t={site.transfer} />}
+          </Reveal>
+        </div>
       </div>
     </section>
   );

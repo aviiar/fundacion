@@ -58,10 +58,10 @@ export function Header() {
           </Link>
 
           <nav aria-label="Principal" className="hidden xl:block">
-            <ul className="flex items-center gap-7">
+            <ul className="flex items-center gap-5 2xl:gap-7">
               {site.nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="ulink font-display text-[0.8rem] font-extrabold uppercase tracking-[0.08em]">
+                  <Link href={item.href} className="ulink whitespace-nowrap font-display text-[0.8rem] font-extrabold uppercase tracking-[0.08em]">
                     {item.label}
                   </Link>
                 </li>

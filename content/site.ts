@@ -18,6 +18,7 @@ export const site = {
   nav: [
     { label: "Quiénes somos", href: "/#nosotros" },
     { label: "Qué hacemos", href: "/#que-hacemos" },
+    { label: "Padrinos", href: "/#padrinos" },
     { label: "Impacto", href: "/#impacto" },
     { label: "Empresas", href: "/#empresas" },
     { label: "Contacto", href: "/#contacto" },
@@ -131,6 +132,10 @@ export const site = {
     {
       q: "¿Puedo donar todos los meses?",
       a: "Sí. Elegí “Todos los meses” y Mercado Pago debita el monto automáticamente. Lo cancelás cuando quieras.",
+    },
+    {
+      q: "¿Cómo funciona ser padrino o madrina?",
+      a: "Elegís a un chico, un combo de un año y en qué se usa: juguetes, remedios, salidas o festejos. Lo pagás una vez, en hasta 12 cuotas con tarjeta.",
     },
     {
       q: "¿Cómo se actualiza el contador?",
