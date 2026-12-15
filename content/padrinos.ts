@@ -18,7 +18,7 @@ export const padrinos = {
   ejemplo: true,
 
   title: "Padrinos",
-  lead: "Elegí a alguien especial y acompañalo durante un año entero. Vos decidís en qué se usa tu aporte.",
+  lead: "Elegí a alguien especial y acompañalo. Vos decidís en qué se usa tu aporte.",
   pasos: ["Elegí a quién acompañar.", "Elegí tu combo de un año.", "Repartilo en lo que quieras."],
   cuidado: "Para cuidar a cada chico mostramos solo su apodo, su edad y lo que le gusta, con permiso de su familia.",
 
