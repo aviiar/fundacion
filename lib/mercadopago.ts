@@ -156,7 +156,7 @@ export async function createDonationCheckout(amount: number, origin: string) {
       items: [
         {
           id: "donacion",
-          title: `Donación a ${site.legal.legalName}`,
+          title: `Donación a ${site.legalName}`,
           description: site.campaign.name,
           category_id: "donations",
           quantity: 1,
@@ -165,7 +165,7 @@ export async function createDonationCheckout(amount: number, origin: string) {
         },
       ],
       external_reference: reference,
-      statement_descriptor: site.name.toUpperCase().slice(0, 22),
+      statement_descriptor: site.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 22),
       back_urls: {
         success: `${origin}/gracias?estado=ok`,
         pending: `${origin}/gracias?estado=pendiente`,

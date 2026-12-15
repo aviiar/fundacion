@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { site } from "@/content/site";
-import { Arrow, Leaf, Rich } from "@/components/ui";
+import personaje from "@/public/brand/personaje-corazon.png";
+import { Arrow, Heart, Ribbon, Rich } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Gracias",
@@ -24,7 +26,7 @@ const STATES = {
   },
   error: {
     title: "No se pudo *completar*.",
-    text: "El pago no se procesó y no se te cobró nada. Podés intentarlo de nuevo o transferir al CBU de la fundación.",
+    text: "El pago no se procesó y no se te cobró nada. Podés intentarlo de nuevo o escribirnos y te ayudamos.",
   },
 } as const;
 
@@ -43,48 +45,54 @@ export default async function Gracias({
   const s = STATES[estado];
   const success = estado === "ok" || estado === "mensual";
 
-  const share = encodeURIComponent(`Acabo de donar a ${site.name}. Sumate vos también: ${site.url}`);
+  const share = encodeURIComponent(`Acabo de donar a ${site.legalName}. Sumate vos también: ${site.url}`);
 
   return (
-    <section className="grain relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-20 pt-32 md:px-10">
-      {success && <FallingLeaves />}
+    <section className="relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-20 pt-32 md:px-10">
+      {success && <FallingHearts />}
+      <span aria-hidden="true" className="absolute bottom-0 right-[18%] top-0 hidden w-[3px] bg-tinta md:block" />
+      <span aria-hidden="true" className="absolute right-[calc(18%-7rem)] top-28 hidden h-40 w-28 bg-azul md:block" />
+
       <div className="relative mx-auto w-full max-w-[1600px]">
-        <p className="label flex items-center gap-2">
-          <Leaf className="size-3 text-verde" /> {success ? "Donación recibida" : "Estado del pago"}
+        <p className="label flex items-center gap-3">
+          <Ribbon className="h-7 w-auto" /> {success ? "Donación recibida" : "Estado del pago"}
         </p>
-        <h1 className="display mt-8 text-[clamp(3.5rem,13vw,13rem)]">
+        <h1 className="display mt-8 text-[clamp(3.2rem,11vw,10rem)]">
           <Rich text={s.title} />
         </h1>
-        <p className="mt-10 max-w-[46ch] text-xl leading-snug text-tinta/75">{s.text}</p>
-        <div className="mt-12 flex flex-wrap gap-3">
+        <p className="mt-10 max-w-[46ch] text-xl font-semibold leading-relaxed text-tinta/80">{s.text}</p>
+        <div className="mt-12 flex flex-wrap gap-4">
           {success ? (
-            <a
-              href={`https://wa.me/?text=${share}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary text-lg !px-7 !py-5"
-            >
+            <a href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer" className="btn btn-rojo !px-6 !py-4">
               Contalo por WhatsApp
               <Arrow className="arrow size-5" />
             </a>
           ) : (
-            <Link href="/#donar" className="btn btn-primary text-lg !px-7 !py-5">
+            <Link href="/#donar" className="btn btn-rojo !px-6 !py-4">
               Intentar de nuevo
               <Arrow className="arrow size-5" />
             </Link>
           )}
-          <Link href="/#impacto" className="btn btn-ghost text-lg !px-7 !py-5">
+          <Link href="/#impacto" className="btn btn-blanco !px-6 !py-4" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
             Ver el contador
           </Link>
         </div>
       </div>
+
+      <Image
+        src={personaje}
+        alt=""
+        aria-hidden="true"
+        sizes="260px"
+        className="wave pointer-events-none absolute bottom-10 right-6 hidden h-auto w-56 lg:block xl:right-[8%] xl:w-64"
+      />
     </section>
   );
 }
 
-/** Lluvia suave de hojas verdes y lima. */
-function FallingLeaves() {
-  const leaves = Array.from({ length: 22 }, (_, i) => {
+/** Lluvia suave de corazones y moños dorados. */
+function FallingHearts() {
+  const items = Array.from({ length: 24 }, (_, i) => {
     const r = (n: number) => {
       const x = Math.sin((i + 1) * n) * 10000;
       return x - Math.floor(x);
@@ -94,18 +102,23 @@ function FallingLeaves() {
       size: 14 + r(7.7) * 26,
       delay: `${-r(1.3) * 12}s`,
       dur: `${9 + r(5.2) * 8}s`,
-      color: i % 3 === 0 ? "var(--color-lima)" : i % 3 === 1 ? "var(--color-verde)" : "var(--color-salvia)",
+      kind: i % 4 === 3 ? "ribbon" : "heart",
+      color: i % 3 === 0 ? "var(--color-rojo)" : i % 3 === 1 ? "var(--color-azul)" : "var(--color-amarillo)",
     };
   });
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      {leaves.map((l, i) => (
+      {items.map((l, i) => (
         <span
           key={i}
-          className="leaf-fall absolute -top-12"
+          className="fall absolute -top-12"
           style={{ left: l.left, animationDelay: l.delay, animationDuration: l.dur } as CSSProperties}
         >
-          <Leaf style={{ width: l.size, height: l.size, color: l.color }} />
+          {l.kind === "ribbon" ? (
+            <Ribbon style={{ height: l.size * 1.4, width: "auto" }} />
+          ) : (
+            <Heart style={{ width: l.size, height: l.size, color: l.color }} />
+          )}
         </span>
       ))}
     </div>

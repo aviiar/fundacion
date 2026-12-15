@@ -1,13 +1,14 @@
 /** Paleta oficial. Fuente única para el manual de marca (los tokens CSS viven en globals.css). */
 export const palette = [
-  { key: "bosque", name: "Bosque", hex: "#0E3B2B", role: "Principal · fondos profundos, botones" },
-  { key: "verde", name: "Verde", hex: "#1E7A4C", role: "Principal · acentos, palabras en itálica" },
-  { key: "lima", name: "Lima", hex: "#D5F35B", role: "Principal · energía, marcador, datos en vivo" },
-  { key: "papel", name: "Papel", hex: "#F5F3EC", role: "Principal · fondo base de todo" },
-  { key: "menta", name: "Menta", hex: "#DCECDC", role: "Secundario · fondos de sección" },
-  { key: "salvia", name: "Salvia", hex: "#A8C8B0", role: "Secundario · gráficos, estados suaves" },
-  { key: "hueso", name: "Hueso", hex: "#E9E5D8", role: "Secundario · superficies, chips" },
-  { key: "tinta", name: "Tinta", hex: "#0C1A13", role: "Texto · nunca negro puro" },
+  { key: "azul", name: "Azul bloque", hex: "#6282B0", role: "Principal · bloques, paneles y sombras sólidas" },
+  { key: "amarillo", name: "Amarillo", hex: "#FDDE55", role: "Principal · bloques, resaltados, cintas" },
+  { key: "tinta", name: "Tinta", hex: "#111111", role: "Principal · títulos, líneas y bordes" },
+  { key: "blanco", name: "Blanco", hex: "#FFFFFF", role: "Principal · fondo base de todo" },
+  { key: "rojo", name: "Rojo corazón", hex: "#E10019", role: "Acento · el corazón, botón de donar" },
+  { key: "azul-marca", name: "Azul logo", hex: "#0060A8", role: "Acento · letras del logo, links" },
+  { key: "dorado", name: "Dorado moño", hex: "#FCD200", role: "Símbolo · moño del cáncer infantil" },
+  { key: "naranja", name: "Naranja mariposa", hex: "#EE7D00", role: "Detalle · solo la mariposa" },
+  { key: "nube", name: "Nube", hex: "#F1F4F9", role: "Soporte · fondos de sección suaves" },
 ] as const;
 
 export type PaletteKey = (typeof palette)[number]["key"];

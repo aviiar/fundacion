@@ -1,95 +1,107 @@
+import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
 import { site } from "@/content/site";
-import { Isotipo, Wordmark } from "./ui";
+import mariposa from "@/public/brand/mariposa.png";
+import { Arrow, Logo, Ribbon } from "./ui";
+import { Reveal } from "./Reveal";
+
+const c = site.contact;
+const phoneHref = `https://wa.me/${c.whatsapp}`;
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="on-dark grain grain-dark relative overflow-hidden bg-bosque text-papel">
-      <div className="mx-auto max-w-[1600px] px-5 pt-20 md:px-10 md:pt-28">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <Isotipo className="size-14" bg="var(--color-lima)" ink="var(--color-bosque)" leaf="var(--color-verde)" />
-            <p className="mt-6 max-w-[34ch] text-lg leading-snug text-papel/75">{site.description}</p>
-          </div>
-
-          <nav aria-label="Pie de página" className="md:col-span-2 md:col-start-6">
-            <p className="label text-papel/40">Navegá</p>
-            <ul className="mt-5 space-y-2.5">
-              {site.nav.map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href} className="ulink">
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/#donar" className="ulink text-lima">
-                  Donar
-                </Link>
-              </li>
-            </ul>
-          </nav>
-
-          <div className="md:col-span-3">
-            <p className="label text-papel/40">Contacto</p>
-            <ul className="mt-5 space-y-2.5">
-              <li>
-                <a href={`mailto:${site.contact.email}`} className="ulink">
-                  {site.contact.email}
-                </a>
-              </li>
-              <li>
-                <a href={`tel:${site.contact.phone.replace(/[^+\d]/g, "")}`} className="ulink">
-                  {site.contact.phone}
-                </a>
-              </li>
-              <li className="text-papel/70">{site.contact.address}</li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2">
-            <p className="label text-papel/40">Seguinos</p>
-            <ul className="mt-5 space-y-2.5">
-              {site.social.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="ulink">
-                    {s.label} ↗
-                  </a>
-                </li>
-              ))}
-            </ul>
+    <footer id="contacto" className="no-print relative overflow-hidden border-t-[3px] border-tinta bg-amarillo" aria-labelledby="contacto-title">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-14 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-5">
+          <Reveal as="h2" id="contacto-title" className="display relative isolate text-[clamp(1.9rem,8.2vw,4rem)] lg:text-[clamp(2.6rem,3.7vw,3.7rem)]">
+            <span aria-hidden="true" className="block-grow absolute -left-[0.3em] -top-[0.3em] -z-10 size-[1.5em] bg-blanco" />
+            Contacto
+            <br />
+            institucional
+          </Reveal>
+          <p className="mt-8 max-w-[38ch] text-lg font-semibold leading-relaxed">
+            Escribinos para donar, sumar a tu empresa, ser voluntario o acercarnos una historia.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <a href={`mailto:${c.email}`} className="btn btn-tinta !px-6 !py-4" style={{ "--shadow": "var(--color-blanco)" } as CSSProperties}>
+              Escribinos
+              <Arrow className="arrow size-5" />
+            </a>
+            <a href={phoneHref} target="_blank" rel="noopener noreferrer" className="btn btn-blanco !px-6 !py-4" style={{ "--shadow": "var(--color-tinta)" } as CSSProperties}>
+              WhatsApp
+            </a>
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col gap-3 border-t border-papel/15 py-6 text-sm text-papel/55 md:flex-row md:items-center md:justify-between">
+        <dl className="grid gap-px self-start border-[2.5px] border-tinta bg-tinta sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
+          <Item label="Instagram" className="sm:col-span-2">
+            <a href={`https://www.instagram.com/${c.instagram}/`} target="_blank" rel="noopener noreferrer" className="ulink break-all">
+              @{c.instagram}
+            </a>
+          </Item>
+          <Item label="Correo" className="sm:col-span-2">
+            <a href={`mailto:${c.email}`} className="ulink break-all">
+              {c.email}
+            </a>
+          </Item>
+          <Item label="Teléfono · WhatsApp">
+            <a href={phoneHref} target="_blank" rel="noopener noreferrer" className="ulink">
+              {c.phone}
+            </a>
+          </Item>
+          <Item label="Responsable institucional">{c.responsible}</Item>
+          <Item label="CUIT" className="sm:col-span-2">
+            {site.legal.cuit}
+          </Item>
+        </dl>
+      </div>
+
+      {/* Logo grande */}
+      <div className="relative border-t-[3px] border-tinta bg-blanco">
+        <span aria-hidden="true" className="absolute bottom-0 right-[22%] top-0 hidden w-[3px] bg-tinta md:block" />
+        <span aria-hidden="true" className="absolute right-[22%] top-0 hidden size-16 bg-azul md:block" />
+        <div className="relative mx-auto flex max-w-[1600px] flex-col gap-10 px-5 py-14 md:flex-row md:items-end md:justify-between md:px-10 md:py-16">
+          <Logo className="!h-auto !w-[min(100%,34rem)]" />
+          <div className="flex items-end gap-6">
+            <Ribbon className="h-16 w-auto" />
+            <Image src={mariposa} alt="" aria-hidden="true" className="float h-auto w-14" />
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t-[3px] border-tinta bg-blanco">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-5 py-6 text-sm font-semibold md:flex-row md:items-center md:justify-between md:px-10">
           <p>
-            © {year} {site.legal.legalName} · CUIT {site.legal.cuit} · {site.legal.registry}
+            © {year} {site.legalName} · CUIT {site.legal.cuit}
           </p>
-          <div className="flex gap-6">
+          <nav aria-label="Pie de página" className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/#donar" className="ulink">
+              Donar
+            </Link>
+            <Link href="/#empresas" className="ulink">
+              Empresas
+            </Link>
             <Link href="/marca" className="ulink">
               Manual de marca
             </Link>
             <a href="#top" className="ulink">
               Volver arriba ↑
             </a>
-          </div>
+          </nav>
         </div>
       </div>
 
-      <div className="pointer-events-none select-none px-3 md:px-6" aria-hidden="true">
-        <Wordmark className="-mb-[2.2%] w-full" ink="rgb(245 243 236 / 0.07)" leaf="var(--color-lima)" swayLeaf />
-      </div>
     </footer>
   );
 }
 
-export function DraftBadge() {
-  if (!site.draft) return null;
+function Item({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <p className="no-print label fixed bottom-4 left-4 z-30 flex items-center gap-2 rounded-full bg-tinta px-3.5 py-2 !text-[0.62rem] text-lima shadow-lg">
-      <span className="size-1.5 rounded-full bg-lima" />
-      Borrador · contenido de ejemplo
-    </p>
+    <div className={`bg-blanco p-5 md:p-6 ${className}`}>
+      <dt className="label text-tinta/60">{label}</dt>
+      <dd className="mt-2 font-display text-lg font-bold leading-snug">{children}</dd>
+    </div>
   );
 }

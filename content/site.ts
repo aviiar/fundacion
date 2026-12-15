@@ -1,159 +1,200 @@
 /**
  * TODO EL CONTENIDO DE LA WEB VIVE ACÁ.
+ * Fuente: presentación institucional de Fundación Sonrisas del Corazón.
  *
- * ⚠️  Textos, cifras y datos de este archivo son de EJEMPLO hasta cargar la
- * información real de la fundación. Mientras `draft` sea `true`, la web muestra
- * una etiqueta "Borrador" para que nadie la confunda con datos reales.
+ * Pendiente de completar por la fundación:
+ *  - transfer: CBU / CVU y alias para transferencias (mientras sea null, no se muestra).
  */
 
 export const site = {
-  draft: true,
-
-  name: "Fundación",
-  wordmark: "fundación",
-  tagline: "Hacemos que lo bueno crezca.",
+  name: "Sonrisas del Corazón",
+  legalName: "Fundación Sonrisas del Corazón",
+  tagline: "Transformamos momentos difíciles en recuerdos que acompañan toda la vida.",
   description:
-    "Fundación sin fines de lucro. Acompañamos a chicos, chicas y familias para que la educación, la salud y las oportunidades lleguen a quienes más las necesitan.",
+    "Fundación Sonrisas del Corazón: hace 16 años llevamos alegría, contención y experiencias significativas a niños y niñas que atraviesan tratamientos oncológicos y a sus familias.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://fundacion.vercel.app",
-  city: "Buenos Aires, Argentina",
-  founded: 2014,
+  years: 16,
 
   nav: [
-    { label: "Nosotros", href: "/#nosotros" },
-    { label: "Programas", href: "/#programas" },
+    { label: "Quiénes somos", href: "/#nosotros" },
+    { label: "Qué hacemos", href: "/#que-hacemos" },
     { label: "Impacto", href: "/#impacto" },
-    { label: "Transparencia", href: "/#transparencia" },
+    { label: "Empresas", href: "/#empresas" },
+    { label: "Contacto", href: "/#contacto" },
   ],
 
   hero: {
-    eyebrow: "Fundación · Desde 2014",
+    eyebrow: "Fundación · Hace 16 años acompañando",
     lead:
-      "Trabajamos codo a codo con comunidades de todo el país para que nadie quede afuera por el lugar donde nació. Cada aporte, por chico que sea, se convierte en algo concreto.",
-    values: ["Educación", "Salud", "Comunidad", "Oportunidades", "Cuidado", "Futuro"],
+      "Acompañamos a niños y niñas que atraviesan tratamientos oncológicos y a sus familias con alegría, contención y experiencias que se recuerdan toda la vida.",
+    marquee: [
+      "Festejos de Últimas Quimios",
+      "Caravanas Doradas",
+      "Sueños cumplidos",
+      "Cumpleaños",
+      "Salidas",
+      "Juguetes",
+      "Familias",
+    ],
   },
 
-  manifesto:
-    "Creemos que el lugar donde nacés no debería decidir hasta dónde llegás. Por eso estamos en el territorio todos los días, escuchando primero y actuando después, para que la *educación*, la *salud* y las *oportunidades* lleguen a cada chico, cada chica y cada familia. No hacemos caridad: construimos *comunidad*.",
+  about: {
+    intro:
+      "Fundación Sonrisas del Corazón nació del *amor* y de la decisión de transformar el dolor en una oportunidad para *acompañar* a otros.",
+    paragraphs: [
+      "Desde hace 16 años trabajamos para llevar alegría, contención y experiencias significativas a niños y niñas que atraviesan tratamientos oncológicos y a sus familias.",
+      "Creemos que la infancia merece seguir teniendo lugar para el juego, los sueños, las celebraciones y los momentos felices, incluso en las circunstancias más difíciles.",
+      "A lo largo de nuestra trayectoria desarrollamos iniciativas propias que representan nuestra identidad y nuestra manera de entender el acompañamiento, como los Festejos de Últimas Quimios y las Caravanas Doradas.",
+    ],
+    next: "Hoy queremos dar un nuevo paso: consolidar nuestro trabajo, fortalecer nuestra estructura y construir alianzas empresariales que nos permitan sostener y ampliar esta misión.",
+  },
+
+  mission: [
+    "Un tratamiento oncológico infantil atraviesa la vida de un niño y de toda su familia. Es un camino que puede estar marcado por la incertidumbre, el cansancio, los cambios cotidianos y momentos de enorme exigencia emocional.",
+    "Crear espacios para jugar, celebrar, compartir y disfrutar no significa desconocer las dificultades, sino ofrecer experiencias que permitan a los niños seguir conectados con su infancia y a las familias encontrar momentos de encuentro y alivio emocional.",
+    "Por eso, cada festejo y cada sueño cumplido son oportunidades para celebrar la vida cotidiana, reconocer el esfuerzo y recordar que, aun durante un tratamiento, también hay lugar para la alegría, la esperanza y los proyectos.",
+  ],
+
+  unique: [
+    {
+      id: "ultimas-quimios",
+      title: "Festejos de Últimas Quimios",
+      kicker: "Cada etapa superada merece celebrarse.",
+      paragraphs: [
+        "Si bien la última quimioterapia no siempre representa el fin del tratamiento, sí marca el cierre de una etapa llena de esfuerzo, valentía y perseverancia, y creemos que merece ser celebrada.",
+        "Cada festejo es único y personalizado: cada niño elige la temática de sus sueños, y organizamos una celebración con disfraces, regalos y un toque de campana especialmente preparado para él.",
+        "Además, el niño elige regalos para repartir junto a nosotros entre los demás chicos que continúan internados, transformando su celebración en una oportunidad para compartir alegría y esperanza.",
+      ],
+    },
+    {
+      id: "caravanas-doradas",
+      title: "Caravanas Doradas",
+      kicker: "El dorado recorre las calles y despierta conciencia.",
+      paragraphs: [
+        "Las caravanas salen al encuentro de la comunidad para acompañar a los niños, visibilizar sus historias y acercar esta realidad a personas que quizás nunca habían tenido contacto directo con ella.",
+        "Ese encuentro espontáneo genera una huella que trasciende a quienes participan de la caravana. Despierta sensibilidad, invita a reflexionar y promueve una mirada más humana sobre la infancia, la enfermedad y el valor de la vida.",
+        "Las Caravanas Doradas convierten las calles en espacios de encuentro y sensibilización, donde cada gesto puede abrir una oportunidad para comprender, valorar y comprometerse.",
+      ],
+    },
+  ],
+  uniqueClosing:
+    "Dos iniciativas, una misma convicción: acompañar a los niños y sus familias, celebrar cada logro y generar una sociedad más sensible y comprometida con la infancia.",
+
+  more: [
+    "Cumplimos sueños y experiencias personalizadas.",
+    "Celebraciones de cumpleaños y fechas especiales.",
+    "Actividades recreativas y salidas.",
+    "Entrega de juguetes, materiales y elementos necesarios para los niños.",
+    "Campañas solidarias y articulación con empresas, comercios y colaboradores.",
+    "Acciones destinadas a promover el encuentro, la alegría y el acompañamiento de las familias.",
+  ],
+  moreClosing:
+    "Cada iniciativa requiere planificación, coordinación, recursos materiales y económicos, y un equipo humano comprometido con hacerla realidad.",
+
+  impact: [
+    "Nuestro trabajo busca generar experiencias positivas para los niños y sus familias, reconocer momentos importantes durante los tratamientos, fortalecer los vínculos y promover una comunidad más consciente y solidaria.",
+    "El impacto de las Caravanas Doradas, además, se extiende a las personas que las encuentran en su recorrido. Cada saludo, cada emoción y cada reflexión son parte de una experiencia que permite visibilizar el cáncer infantil y despertar conciencia social.",
+  ],
+  impactNext:
+    "Queremos seguir ampliando ese impacto y, al mismo tiempo, fortalecer nuestra capacidad de trabajo para llegar a más familias.",
 
   campaign: {
     name: "Campaña 2026",
     goal: 20_000_000,
     currency: "ARS",
-    description: "Meta anual para sostener los cuatro programas durante 2026.",
   },
 
-  programs: [
-    {
-      n: "01",
-      title: "Educación",
-      text: "Apoyo escolar, becas y bibliotecas comunitarias para que ningún chico abandone la escuela.",
-      metric: "1.200 chicos acompañados",
-    },
-    {
-      n: "02",
-      title: "Salud",
-      text: "Operativos de salud, controles pediátricos y talleres de nutrición en barrios sin acceso.",
-      metric: "38 operativos al año",
-    },
-    {
-      n: "03",
-      title: "Comunidad",
-      text: "Espacios de encuentro, comedores y redes de voluntariado gestionados con las propias familias.",
-      metric: "14 espacios activos",
-    },
-    {
-      n: "04",
-      title: "Oportunidades",
-      text: "Formación en oficios y primer empleo para jóvenes de 16 a 24 años.",
-      metric: "320 jóvenes formados",
-    },
-  ],
-
-  stats: [
-    { value: "12", label: "años de trabajo" },
-    { value: "9", label: "provincias" },
-    { value: "+4.500", label: "personas alcanzadas" },
-    { value: "260", label: "voluntarios" },
-  ],
-
   donate: {
-    title: "Tu aporte se convierte en algo *concreto*.",
-    text: "Elegí un monto y donás en segundos con Mercado Pago: tarjeta de crédito, débito, dinero en cuenta o efectivo. Recibís el comprobante por email.",
-    amounts: [
-      { value: 5_000, impact: "Una merienda completa para 10 chicos." },
-      { value: 10_000, impact: "Útiles escolares para 2 chicos durante todo el año." },
-      { value: 25_000, impact: "Un control pediátrico completo para 5 familias." },
-      { value: 50_000, impact: "Un mes de taller de oficios para un joven." },
-    ],
+    title: "Transformá tu aporte en *sonrisas*.",
+    text: "Doná en segundos con Mercado Pago: tarjeta de crédito, débito, dinero en cuenta o efectivo. Recibís el comprobante por email.",
+    impact: "Tu aporte sostiene festejos, caravanas y sueños cumplidos para chicos en tratamiento.",
+    amounts: [5_000, 10_000, 25_000, 50_000],
     defaultIndex: 1,
     min: 500,
     max: 5_000_000,
   },
 
-  transfer: {
-    holder: "Fundación (razón social)",
-    cuit: "30-00000000-0",
-    bank: "Mercado Pago",
-    cbu: "0000003100000000000000",
-    alias: "FUNDACION.DONA",
-  },
+  /** Datos para transferencias. Completar cuando la fundación los confirme. */
+  transfer: null as null | { holder: string; cuit: string; bank: string; cbu: string; alias: string },
 
-  quote: {
-    text: "Llegaron cuando nadie venía. Hoy mi hija lee, escribe y quiere ser *maestra*.",
-    author: "Marta",
-    role: "Mamá, participa del programa de Educación",
-  },
-
-  transparency: {
-    title: "Cada peso, a la *vista*.",
-    text: "Publicamos nuestros balances auditados todos los años. Así se distribuye cada $100 que recibimos:",
-    split: [
-      { label: "Programas en territorio", value: 82, color: "var(--color-verde)" },
-      { label: "Operación y equipo", value: 12, color: "var(--color-salvia)" },
-      { label: "Fondo de emergencias", value: 6, color: "var(--color-lima)" },
+  alliance: {
+    why: [
+      "Para continuar con nuestra misión y ampliar nuestro alcance, necesitamos construir un modelo de sostenibilidad económica que nos permita planificar a largo plazo.",
+      "Hasta ahora, gran parte de nuestro trabajo depende de colaboraciones puntuales, donaciones y del enorme esfuerzo de las personas que sostienen las iniciativas.",
+      "Queremos avanzar hacia una estructura más sólida, que nos permita garantizar la continuidad de los proyectos, responder a nuevas necesidades y desarrollar propuestas con mayor alcance.",
+      "Por eso, buscamos sponsors y empresas aliadas que quieran comprometerse con Sonrisas del Corazón mediante aportes económicos y alianzas sostenidas en el tiempo.",
+      "No buscamos únicamente conseguir recursos para una acción aislada. Queremos construir relaciones de largo plazo con empresas que compartan nuestra visión y comprendan que el impacto social también necesita planificación, continuidad y recursos.",
     ],
-    reportUrl: "#",
+    team: [
+      "Detrás de cada festejo, cada caravana y cada sueño cumplido hay horas de trabajo que no siempre se ven: reuniones, gestiones, organización, búsqueda de colaboradores, coordinación, preparación de materiales y seguimiento de cada iniciativa.",
+      "Sostener una fundación requiere tiempo, dedicación y una tarea constante que va mucho más allá de los momentos visibles.",
+      "Para seguir creciendo, necesitamos fortalecer nuestro equipo y construir una estructura que nos permita dedicarnos profesionalmente y a tiempo completo a la misión de Sonrisas del Corazón.",
+      "Esto implica contar con recursos para remunerar el trabajo, cubrir los gastos operativos y desarrollar una organización capaz de planificar, ejecutar y evaluar sus proyectos de manera sostenible.",
+      "Creemos que el compromiso social también consiste en reconocer y sostener a las personas que hacen posibles las acciones solidarias.",
+      "Invertir en Sonrisas del Corazón es invertir en las experiencias que generamos, en el equipo que las hace realidad y en la continuidad de nuestra misión.",
+    ],
+    proposal:
+      "Proponemos construir una alianza empresarial anual, basada en objetivos compartidos y en un compromiso económico que permita sostener el trabajo de la fundación.",
+    belong:
+      "Ser parte de Sonrisas del Corazón significa contribuir a una causa concreta y acompañar un proyecto que busca generar experiencias significativas y conciencia social.",
+    benefits: [
+      "Reconocimiento institucional como empresa aliada o sponsor.",
+      "Visibilidad en nuestros canales de comunicación.",
+      "Comunicación conjunta de iniciativas y resultados.",
+      "Información periódica sobre las actividades realizadas.",
+      "Informes de resultados e impacto.",
+      "Participación en iniciativas de voluntariado corporativo, cuando resulte apropiado.",
+      "Acciones de sensibilización vinculadas con la infancia y la lucha contra el cáncer infantil.",
+    ],
+  },
+
+  transparency: [
+    "Proponemos trabajar con presupuestos, objetivos y una planificación anual que contemple las actividades, los gastos operativos y los recursos humanos necesarios.",
+    "Nos comprometemos a documentar la utilización de los fondos y comunicar los avances de acuerdo con las obligaciones institucionales y las condiciones acordadas con cada empresa.",
+    "Nuestro objetivo es construir alianzas duraderas, en las que la confianza y la responsabilidad sean tan importantes como el propósito social que nos une.",
+  ],
+
+  closing: {
+    title: "Construyamos juntos lo que viene",
+    text: "Queremos multiplicar los Festejos de Últimas Quimios, llevar las Caravanas Doradas a más lugares y crear nuevas experiencias para los chicos y sus familias.",
+    how: "Para lograrlo, buscamos empresas que quieran sumarse a nuestra misión a través de alianzas y un compromiso económico que nos permita seguir creciendo.",
+    invite: "Los invitamos a transformar juntos el compromiso en sonrisas, experiencias y sueños cumplidos.",
+    sign: "Porque cada sonrisa merece ser acompañada y cada historia, celebrada.",
   },
 
   faq: [
     {
       q: "¿Es seguro donar desde la web?",
-      a: "Sí. El pago lo procesa Mercado Pago: nosotros nunca vemos ni guardamos los datos de tu tarjeta. Al terminar recibís el comprobante por email.",
-    },
-    {
-      q: "¿Mi donación es deducible de Ganancias?",
-      a: "Si la fundación cuenta con exención vigente ante ARCA, las donaciones son deducibles dentro de los límites que fija la ley. Escribinos y te enviamos el certificado.",
+      a: "Sí. El pago lo procesa Mercado Pago: la fundación nunca ve ni guarda los datos de tu tarjeta. Al terminar recibís el comprobante por email.",
     },
     {
       q: "¿Puedo donar todos los meses?",
-      a: "Sí. Elegí “Mensual” al donar y Mercado Pago debita el monto automáticamente. Podés cancelarlo cuando quieras desde tu cuenta.",
+      a: "Sí. Elegí “Todos los meses” al donar y Mercado Pago debita el monto automáticamente. Podés cancelarlo cuando quieras desde tu cuenta.",
     },
     {
       q: "¿Cómo se actualiza el contador?",
-      a: "El contador está conectado a la cuenta de la fundación en Mercado Pago y suma cada donación aprobada en tiempo real. Las transferencias desde otros bancos se suman al conciliarlas.",
+      a: "Está conectado a la cuenta de Mercado Pago de la fundación y suma cada donación aprobada automáticamente.",
     },
     {
-      q: "¿Puedo sumarme como voluntario?",
-      a: "¡Claro! Escribinos a nuestro email contándonos un poco de vos y te contactamos con la próxima convocatoria.",
+      q: "Tengo una empresa, ¿cómo nos sumamos?",
+      a: "Escribinos a nuestro correo o por WhatsApp. Proponemos una alianza anual con objetivos compartidos, informes de impacto y visibilidad para tu empresa.",
+    },
+    {
+      q: "¿Necesito un comprobante para mi empresa?",
+      a: "Mercado Pago te envía el comprobante del pago. Si necesitás documentación de la fundación, escribinos y te la enviamos.",
     },
   ],
 
   contact: {
-    email: "hola@fundacion.org",
-    phone: "+54 9 11 0000-0000",
-    address: "Buenos Aires, Argentina",
+    email: "sonrisasdelcorazonfundacion@gmail.com",
+    phone: "+54 9 11 5969-9346",
+    whatsapp: "5491159699346",
+    instagram: "sonrisasdelcorazonfundacion",
+    responsible: "María Gimena Gómez Renauld",
   },
 
-  social: [
-    { label: "Instagram", href: "https://instagram.com/" },
-    { label: "LinkedIn", href: "https://linkedin.com/" },
-    { label: "YouTube", href: "https://youtube.com/" },
-  ],
-
   legal: {
-    legalName: "Fundación (razón social)",
-    cuit: "30-00000000-0",
-    registry: "Personería Jurídica IGJ N.º 0000",
+    cuit: "30-71648972-4",
   },
 } as const;
 

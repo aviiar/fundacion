@@ -1,105 +1,125 @@
-import type { CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { site } from "@/content/site";
-import { Arrow, Leaf, Marker } from "./ui";
+import abrazo from "@/assets/fotos/abrazo.jpg";
+import personaje from "@/public/brand/personaje-corazon.png";
+import { Arrow, Heart, Photo, Ribbon } from "./ui";
 import { Reveal } from "./Reveal";
 import { HeroLiveCard } from "./HeroLiveCard";
 
+/** Palabras del titular. `hl` = resaltado amarillo. */
+const HEADLINE: { w: string; hl?: boolean }[] = [
+  { w: "Transformamos" },
+  { w: "momentos" },
+  { w: "difíciles" },
+  { w: "en" },
+  { w: "recuerdos", hl: true },
+  { w: "que" },
+  { w: "acompañan" },
+  { w: "toda" },
+  { w: "la" },
+  { w: "vida." },
+];
+
 export function Hero() {
   return (
-    <section className="grain relative flex min-h-[100svh] flex-col overflow-hidden pt-[4.5rem]" aria-labelledby="hero-title">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pb-10 pt-8 md:px-10 md:pt-12">
-        <Reveal className="flex items-center justify-between gap-4" self>
-          <p className="label flex items-center gap-2">
-            <Leaf className="size-3 text-verde" />
-            {site.hero.eyebrow}
+    <section className="relative overflow-hidden px-5 pb-16 pt-28 md:px-10 md:pb-24 md:pt-36" aria-labelledby="hero-title">
+      {/* Línea negra que atraviesa la portada, como en la presentación */}
+      <Reveal
+        as="span"
+        aria-hidden="true"
+        className="line-grow-y absolute bottom-0 left-[58%] top-[6.5rem] hidden w-[3px] bg-tinta lg:block"
+        style={{ "--d": "500ms" } as CSSProperties}
+      />
+
+      <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
+        <Reveal className="flex flex-col lg:col-span-7 lg:pr-10">
+          <p className="label reveal flex items-center gap-3">
+            <Ribbon className="h-8 w-auto" />
+            <span>
+              Fundación · {site.years} años acompañando
+              <br className="sm:hidden" /> a chicos en tratamiento oncológico
+            </span>
           </p>
-          <p className="label hidden opacity-60 sm:block">{site.city}</p>
+
+          <h1
+            id="hero-title"
+            className="display mt-8 text-[clamp(1.9rem,8.6vw,4rem)] !leading-[1] sm:text-[clamp(3rem,7.4vw,5rem)] lg:text-[clamp(3rem,4.7vw,5.1rem)]"
+          >
+            {HEADLINE.map(({ w, hl }, i) => (
+              <span key={i}>
+                <span className="word-mask">
+                  <span
+                    className={hl ? "highlight" : undefined}
+                    style={{ "--d": `${120 + i * 55}ms` } as CSSProperties}
+                  >
+                    {w}
+                  </span>
+                </span>{" "}
+              </span>
+            ))}
+            <Heart className="beat ml-1 inline-block size-[0.62em] align-[-0.02em] text-rojo" />
+          </h1>
+
+          <p className="reveal mt-8 max-w-[52ch] text-lg leading-relaxed text-tinta/80 md:text-xl" style={{ "--d": "650ms" } as CSSProperties}>
+            {site.hero.lead}
+          </p>
+
+          <div className="reveal mt-10 flex flex-wrap gap-4" style={{ "--d": "750ms" } as CSSProperties}>
+            <Link href="/#donar" className="btn btn-rojo text-base !px-6 !py-4">
+              Donar ahora
+              <Arrow className="arrow size-5" />
+            </Link>
+            <Link href="/#empresas" className="btn btn-blanco text-base !px-6 !py-4" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
+              Sumá tu empresa
+            </Link>
+          </div>
         </Reveal>
 
-        <div className="mt-8 grid flex-1 gap-12 md:mt-12 lg:grid-cols-12 lg:gap-6">
-          <Reveal
-            as="h1"
-            id="hero-title"
-            className="display relative text-[clamp(3.25rem,15.5vw,7.5rem)] lg:col-span-8 lg:self-center lg:text-[clamp(7rem,11.4vw,13rem)]"
-          >
-            <span className="line-mask" style={{ "--d": "80ms" } as CSSProperties}>
-              <span>Hacemos que</span>
-            </span>
-            <span className="line-mask" style={{ "--d": "180ms" } as CSSProperties}>
-              <span>
-                lo{" "}
-                <Marker>
-                  <em className="serif-accent pr-[0.06em] text-[1.08em] text-verde">bueno</em>
-                </Marker>
-                <HeroSprout />
-              </span>
-            </span>
-            <span className="line-mask" style={{ "--d": "280ms" } as CSSProperties}>
-              <span>crezca.</span>
-            </span>
-          </Reveal>
+        <div className="relative lg:col-span-5 lg:pt-16">
+          <div className="relative mx-auto max-w-[520px] lg:ml-auto lg:mr-4">
+            <Photo
+              src={abrazo}
+              alt="Dos voluntarias con polleras de tul abrazan a una nena con tutú celeste."
+              priority
+              aspect="aspect-[4/5]"
+              corner="br"
+              position="50% 35%"
+              sizes="(min-width: 1024px) 34vw, (min-width: 640px) 520px, 92vw"
+            />
 
-          <div className="flex flex-col gap-10 lg:col-span-4 lg:justify-between lg:gap-8 lg:pl-6">
-            <Reveal self delay={650} className="order-last w-full max-w-[24rem] lg:order-first lg:ml-auto">
+            {/* El personaje saluda desde el borde de la foto */}
+            <Image
+              src={personaje}
+              alt=""
+              aria-hidden="true"
+              priority
+              sizes="160px"
+              className="wave pointer-events-none absolute -right-1 -top-[4.6rem] z-10 h-auto w-[6.5rem] md:-right-6 md:-top-[5.6rem] md:w-[8rem]"
+            />
+
+            <div className="relative z-10 -mt-20 mr-8 max-w-[19rem] sm:-ml-10 lg:-ml-16">
               <HeroLiveCard />
-            </Reveal>
-            <div>
-              <Reveal self delay={450}>
-                <p className="max-w-[36ch] text-lg leading-snug text-tinta/80 md:text-xl">{site.hero.lead}</p>
-              </Reveal>
-              <Reveal self delay={550} className="mt-8 flex flex-wrap gap-3">
-                <Link href="#donar" className="btn btn-primary text-lg !px-7 !py-5">
-                  Donar ahora
-                  <Arrow className="arrow size-5" />
-                </Link>
-                <Link href="#nosotros" className="btn btn-ghost text-lg !px-7 !py-5">
-                  Conocé más
-                </Link>
-              </Reveal>
             </div>
           </div>
         </div>
       </div>
-
-      <Marquee />
     </section>
   );
 }
 
-/** Brote que crece al lado de "bueno": tallo + dos hojas que se mecen. */
-function HeroSprout() {
+/** Cinta amarilla con bordes negros que corre con las iniciativas. */
+export function Marquee() {
+  const items = [...site.hero.marquee, ...site.hero.marquee];
   return (
-    <svg
-      viewBox="0 0 80 100"
-      className="ml-[0.08em] inline-block h-[0.82em] w-auto align-[-0.04em]"
-      aria-hidden="true"
-    >
-      <path d="M40 100 C40 80 40 66 42 50" stroke="var(--color-verde)" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <g className="sway" style={{ animationDelay: "-1.2s" }}>
-        <path d="M42 54A30 30 0 0 1 74 18A30 30 0 0 1 42 54Z" fill="var(--color-verde)" />
-      </g>
-      <g className="sway" style={{ animationDuration: "6.5s", transformOrigin: "100% 100%" }}>
-        <path d="M40 68A24 24 0 0 0 8 44A24 24 0 0 0 40 68Z" fill="var(--color-lima)" />
-      </g>
-    </svg>
-  );
-}
-
-function Marquee() {
-  const items = [...site.hero.values, ...site.hero.values];
-  return (
-    <div className="marquee relative z-10 -mb-2 rotate-[-1.4deg] scale-[1.03] bg-lima py-4 text-bosque md:py-5" aria-hidden="true">
+    <div className="marquee relative overflow-hidden border-y-[3px] border-tinta bg-amarillo py-4 md:py-5" aria-hidden="true">
       <div className="marquee-track">
-        {[0, 1].map((k) => (
-          <div key={k} className="flex shrink-0 items-center">
-            {items.map((v, i) => (
-              <span key={`${k}-${i}`} className="display flex items-center gap-6 px-6 text-[clamp(1.6rem,3.2vw,3rem)] !leading-none">
-                {i % 2 ? <em className="serif-accent">{v}</em> : v}
-                <Leaf className="size-[0.6em] text-verde" />
-              </span>
-            ))}
-          </div>
+        {items.map((t, i) => (
+          <span key={i} className="display flex items-center gap-6 pr-6 text-[clamp(1.25rem,2.4vw,2rem)] md:gap-8 md:pr-8">
+            {t}
+            {i % 3 === 2 ? <Ribbon className="h-[1.25em] w-auto" /> : <Heart className="size-[0.85em] text-rojo" />}
+          </span>
         ))}
       </div>
     </div>

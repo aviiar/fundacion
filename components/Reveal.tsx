@@ -44,21 +44,26 @@ export function Reveal({
   style,
   self = false,
   id,
+  ...rest
 }: {
   as?: ElementType;
   className?: string;
   delay?: number;
-  children: ReactNode;
+  children?: ReactNode;
   style?: CSSProperties;
   /** Si es true, el propio elemento lleva `.reveal` (fade + subida). */
   self?: boolean;
   id?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+  "aria-labelledby"?: string;
+  role?: string;
 }) {
   const [ref, inView] = useInView<HTMLElement>();
   return (
     <Tag
       ref={ref}
       id={id}
+      {...rest}
       className={`${self ? "reveal " : ""}${inView ? "is-in " : ""}${className}`}
       style={{ ...(delay ? ({ "--d": `${delay}ms` } as CSSProperties) : {}), ...style }}
     >

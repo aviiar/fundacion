@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { site } from "@/content/site";
 import { contrast, hexToRgb, palette, rgbToCmyk, wcagLevel } from "@/lib/brand";
-import { Isotipo, Leaf, Marker, Rich, Wordmark } from "@/components/ui";
-import { LEAF_PATH, LOGO_VIEWBOX, WORDMARK_PATH } from "@/components/logo-paths";
+import { Arrow, Heart, Logo, Photo, Ribbon } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
+import logo from "@/public/brand/logo-sonrisas-del-corazon.png";
+import personaje from "@/public/brand/personaje-corazon.png";
+import mariposa from "@/public/brand/mariposa.png";
+import isoAmarillo from "@/public/brand/isotipo-sobre-amarillo.png";
+import letras from "@/public/brand/logotipo-letras.png";
+import abrazo from "@/assets/fotos/abrazo.jpg";
+import festejo from "@/assets/fotos/festejo-ultima-quimio.jpg";
+import bombonera from "@/assets/fotos/caravana-bombonera.jpg";
+import manualidades from "@/assets/fotos/manualidades.jpg";
 import { PrintButton } from "./PrintButton";
 
 export const metadata: Metadata = {
   title: "Manual de marca",
-  description: `Manual de identidad de ${site.name}: logo, color, tipografía, voz y aplicaciones.`,
+  description: `Manual de identidad de ${site.legalName}: logo, color, tipografía, elementos gráficos, voz y aplicaciones.`,
 };
 
 const SECTIONS = [
@@ -27,18 +36,18 @@ const SECTIONS = [
 
 export default function BrandManual() {
   return (
-    <div className="pt-[4.5rem]">
+    <div className="pt-[4.75rem] md:pt-[5.5rem]">
       <Cover />
       <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-10 px-5 md:px-10 lg:grid-cols-12">
         <aside className="no-print hidden lg:col-span-3 lg:block">
           <nav aria-label="Índice del manual" className="sticky top-28 py-24">
-            <p className="label text-tinta/50">Índice</p>
+            <p className="label text-tinta/60">Índice</p>
             <ol className="mt-6 space-y-2.5">
               {SECTIONS.map(([n, label, id]) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="group flex items-baseline gap-3 text-[0.95rem]">
-                    <span className="label text-verde">{n}</span>
-                    <span className="ulink font-medium">{label}</span>
+                  <a href={`#${id}`} className="group flex items-baseline gap-3">
+                    <span className="label text-azul-marca">{n}</span>
+                    <span className="ulink font-display text-[0.92rem] font-bold">{label}</span>
                   </a>
                 </li>
               ))}
@@ -65,28 +74,31 @@ export default function BrandManual() {
   );
 }
 
-/* ─────────────────────────────────────────────── */
+/* ─── Estructura ─────────────────────────────── */
 
 function Cover() {
   return (
-    <header className="grain relative overflow-hidden border-b border-tinta/15 px-5 pb-14 pt-10 md:px-10 md:pb-20">
-      <div className="mx-auto max-w-[1600px]">
+    <header className="relative overflow-hidden border-b-[3px] border-tinta px-5 pb-16 pt-10 md:px-10 md:pb-24">
+      <span aria-hidden="true" className="absolute right-[12%] top-0 hidden h-[60%] w-[18%] bg-azul md:block" />
+      <span aria-hidden="true" className="absolute bottom-0 right-[38%] top-0 hidden w-[3px] bg-tinta md:block" />
+      <div className="relative mx-auto max-w-[1600px]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="label flex items-center gap-2">
-            <Leaf className="size-3 text-verde" /> Manual de marca · v1.0
+            <Ribbon className="h-5 w-auto" /> Manual de marca · v1.0
           </p>
           <p className="label text-tinta/60">Diciembre 2026</p>
         </div>
-        <Reveal self className="mt-16 md:mt-24">
-          <Wordmark className="w-full" swayLeaf />
+        <Reveal self className="mt-14 max-w-[46rem] md:mt-20">
+          <Logo priority className="!h-auto !w-full" />
         </Reveal>
-        <div className="mt-14 grid gap-8 md:grid-cols-12">
-          <p className="text-[clamp(1.6rem,3vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.03em] md:col-span-7">
-            <Rich text="Una guía para que todo lo que hacemos se *vea*, *suene* y se *sienta* como nosotros." />
+        <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-12">
+          <p className="display text-[clamp(1.6rem,3.4vw,3.1rem)] !leading-[1.04] md:col-span-7">
+            Una guía para que todo lo que hacemos se vea, suene y se sienta como{" "}
+            <span className="highlight is-in">Sonrisas</span> <span className="highlight is-in">del Corazón</span>.
           </p>
-          <p className="max-w-[40ch] text-lg leading-snug text-tinta/70 md:col-span-4 md:col-start-9">
-            Este manual es para el equipo, voluntarios, diseñadores y aliados. Si algo no está acá, preguntate:
-            ¿esto hace que lo bueno crezca?
+          <p className="max-w-[40ch] text-lg font-semibold leading-relaxed text-tinta/80 md:col-span-4 md:col-start-9">
+            Para el equipo, voluntarios, diseñadores, imprentas y empresas aliadas. Si algo no está acá, preguntate: ¿esto acompaña
+            y celebra?
           </p>
         </div>
       </div>
@@ -94,32 +106,15 @@ function Cover() {
   );
 }
 
-function Section({
-  n,
-  id,
-  title,
-  lead,
-  children,
-  className = "",
-}: {
-  n: string;
-  id: string;
-  title: string;
-  lead?: string;
-  children: ReactNode;
-  className?: string;
-}) {
+function Section({ n, id, title, lead, children }: { n: string; id: string; title: string; lead?: string; children: ReactNode }) {
   return (
-    <section id={id} className={`print-break border-b border-tinta/15 py-24 md:py-32 ${className}`} aria-labelledby={`${id}-t`}>
-      <p className="label text-verde">{n}</p>
-      <Reveal as="h2" id={`${id}-t`} className="display mt-6 text-[clamp(2.8rem,6.4vw,6.4rem)]">
-        <span className="line-mask">
-          <span>
-            <Rich text={title} />
-          </span>
-        </span>
+    <section id={id} className="print-break border-b-[3px] border-tinta py-24 md:py-32" aria-labelledby={`${id}-t`}>
+      <p className="label text-azul-marca">{n}</p>
+      <Reveal as="h2" id={`${id}-t`} className="display relative isolate mt-8 text-[clamp(2.1rem,7.4vw,5.6rem)] lg:text-[clamp(2.6rem,4.6vw,5.2rem)]">
+        <span aria-hidden="true" className="block-grow absolute -left-[0.3em] -top-[0.3em] -z-10 size-[1.5em] bg-azul" />
+        <span className="relative">{title}</span>
       </Reveal>
-      {lead && <p className="mt-8 max-w-[56ch] text-xl leading-snug text-tinta/75">{lead}</p>}
+      {lead && <p className="mt-10 max-w-[58ch] text-xl font-semibold leading-relaxed text-tinta/80">{lead}</p>}
       <div className="mt-16">{children}</div>
     </section>
   );
@@ -128,34 +123,56 @@ function Section({
 function Sub({ title, children, note }: { title: string; children: ReactNode; note?: string }) {
   return (
     <div className="mt-20 first:mt-0">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-tinta/15 pt-5">
-        <h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
-        {note && <p className="label text-tinta/50">{note}</p>}
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-t-[3px] border-tinta pt-5">
+        <h3 className="font-display text-2xl font-black uppercase tracking-tight">{title}</h3>
+        {note && <p className="label text-tinta/60">{note}</p>}
       </div>
       <div className="mt-8">{children}</div>
     </div>
   );
 }
 
-/* ─── 00 ─────────────────────────────────────── */
+function Rule({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-3 font-semibold leading-snug">
+      <span className={`mt-0.5 grid size-6 shrink-0 place-items-center border-2 border-tinta ${ok ? "bg-amarillo" : "bg-rojo text-blanco"}`}>
+        {ok ? (
+          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" aria-hidden="true">
+            <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
+            <path d="m3 3 10 10M13 3 3 13" stroke="currentColor" strokeWidth="2.4" />
+          </svg>
+        )}
+      </span>
+      <span>
+        <span className="sr-only">{ok ? "Sí: " : "No: "}</span>
+        {children}
+      </span>
+    </li>
+  );
+}
+
+/* ─── 00 · Introducción ──────────────────────── */
 
 function Intro() {
   return (
     <Section
       n="00"
       id="intro"
-      title="Lo bueno *crece*."
-      lead="Esa es la idea que ordena toda la marca. Una fundación no se ve como un banco ni como una campaña de lástima: se ve como algo vivo, cercano y en movimiento. Por eso elegimos colores claros, verdes que juegan entre sí y una tipografía con carácter que no pide permiso."
+      title="Introducción"
+      lead="Fundación Sonrisas del Corazón acompaña hace 16 años a niños y niñas que atraviesan tratamientos oncológicos y a sus familias. La marca tiene que transmitir eso mismo: alegría que acompaña, sin perder seriedad ni transparencia."
     >
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-px border-[2.5px] border-tinta bg-tinta sm:grid-cols-3">
         {[
-          ["Claro", "Fondos papel, mucho aire, una sola idea por pieza."],
-          ["Verde", "Del bosque profundo al lima eléctrico: el verde es la marca."],
-          ["Con carácter", "Titulares enormes y una palabra en itálica que carga la emoción."],
+          ["Para quién", "Equipo, voluntarios, diseñadores, imprentas, medios y empresas aliadas."],
+          ["Qué contiene", "Logo, colores, tipografías, elementos gráficos, fotografía, voz y ejemplos de uso."],
+          ["Cómo usarlo", "Seguí las reglas; ante la duda, pedí revisión a la fundación antes de publicar."],
         ].map(([t, d]) => (
-          <div key={t} className="rounded-[var(--radius-card)] bg-hueso/70 p-7">
-            <p className="display text-4xl">{t}</p>
-            <p className="mt-4 text-tinta/70">{d}</p>
+          <div key={t} className="bg-blanco p-6">
+            <p className="label text-azul-marca">{t}</p>
+            <p className="mt-3 font-semibold leading-snug">{d}</p>
           </div>
         ))}
       </div>
@@ -163,64 +180,33 @@ function Intro() {
   );
 }
 
-/* ─── 01 ─────────────────────────────────────── */
+/* ─── 01 · Esencia ───────────────────────────── */
 
 function Essence() {
-  const values = [
-    ["Cercanía", "Estamos en el territorio. Hablamos de vos, no de usted."],
-    ["Transparencia", "Cada peso, a la vista. Mostramos números reales y en vivo."],
-    ["Constancia", "No venimos una vez: volvemos todas las semanas."],
-    ["Alegría", "Trabajamos con esperanza, nunca desde la lástima."],
-  ];
-  const traits: [string, string, number][] = [
-    ["Formal", "Cercana", 78],
-    ["Seria", "Optimista", 72],
-    ["Clásica", "Contemporánea", 80],
-    ["Ruidosa", "Calma", 45],
-    ["Abstracta", "Concreta", 85],
-  ];
+  const words = ["Alegría", "Contención", "Celebración", "Compromiso", "Transparencia"];
+  const bgs = ["bg-amarillo", "bg-blanco", "bg-azul", "bg-blanco", "bg-amarillo"];
   return (
-    <Section n="01" id="esencia" title="Nuestra *esencia*.">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-[var(--radius-card)] bg-bosque p-8 text-papel md:p-10">
-          <p className="label text-lima">Propósito</p>
-          <p className="mt-6 text-3xl font-semibold leading-tight tracking-tight">
-            Que el lugar donde nacés no decida hasta dónde llegás.
-          </p>
-        </div>
-        <div className="rounded-[var(--radius-card)] bg-lima p-8 text-bosque md:p-10">
-          <p className="label">Idea de marca</p>
-          <p className="display mt-6 text-5xl">
-            <Rich text="Lo bueno *crece*." accentClassName="serif-accent" />
-          </p>
-          <p className="mt-4 text-bosque/80">Todo lo que comunicamos muestra algo que crece: un chico, un barrio, un contador.</p>
-        </div>
-      </div>
-
-      <Sub title="Valores">
-        <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-tinta/10 sm:grid-cols-2">
-          {values.map(([t, d], i) => (
-            <div key={t} className="bg-papel p-7">
-              <p className="label text-verde">0{i + 1}</p>
-              <p className="mt-3 text-2xl font-semibold tracking-tight">{t}</p>
-              <p className="mt-2 text-tinta/70">{d}</p>
+    <Section n="01" id="esencia" title="Esencia">
+      <Sub title="Propósito">
+        <p className="display max-w-[22ch] text-[clamp(1.6rem,3.6vw,3.2rem)] !leading-[1.04]">
+          Transformamos momentos difíciles en <span className="highlight is-in">recuerdos</span> que acompañan toda la vida.
+        </p>
+      </Sub>
+      <Sub title="Lo que nos hace únicos">
+        <div className="grid gap-6 md:grid-cols-2">
+          {site.unique.map((u, i) => (
+            <div key={u.id} className="card p-6 md:p-8" style={{ "--shadow": i ? "var(--color-amarillo)" : "var(--color-azul)" } as CSSProperties}>
+              <p className="font-display text-xl font-black uppercase">{u.title}</p>
+              <p className="mt-3 font-semibold text-tinta/80">{u.kicker}</p>
             </div>
           ))}
         </div>
       </Sub>
-
-      <Sub title="Personalidad" note="Dónde nos paramos">
-        <ul className="space-y-6">
-          {traits.map(([a, b, v]) => (
-            <li key={a} className="grid grid-cols-[6rem_1fr_7rem] items-center gap-4 sm:grid-cols-[8rem_1fr_9rem]">
-              <span className="text-right text-tinta/50">{a}</span>
-              <span className="relative h-2 rounded-full bg-hueso">
-                <span
-                  className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-verde ring-4 ring-papel"
-                  style={{ left: `${v}%` }}
-                />
-              </span>
-              <span className="font-semibold">{b}</span>
+      <Sub title="Palabras que nos definen" note="Tomadas de nuestra presentación institucional">
+        <ul className="flex flex-wrap gap-3">
+          {words.map((w, i) => (
+            <li key={w} className={`display border-[2.5px] border-tinta px-5 py-3 text-[clamp(1.1rem,2.2vw,1.8rem)] ${bgs[i]}`}>
+              {w}
             </li>
           ))}
         </ul>
@@ -229,382 +215,262 @@ function Essence() {
   );
 }
 
-/* ─── 02 ─────────────────────────────────────── */
+/* ─── 02 · Logotipo ──────────────────────────── */
+
+const MISUSES: { label: string; style?: CSSProperties; bg?: string; photo?: boolean }[] = [
+  { label: "No deformar", style: { transform: "scaleX(1.45)" } },
+  { label: "No rotar", style: { transform: "rotate(-14deg)" } },
+  { label: "No cambiar los colores", style: { filter: "hue-rotate(140deg)" } },
+  { label: "No sobre azul bloque", bg: "bg-azul" },
+  { label: "No sobre fotos cargadas", photo: true },
+  { label: "No agregar sombras ni efectos", style: { filter: "drop-shadow(8px 8px 4px rgb(0 0 0 / .6)) blur(0.6px)" } },
+];
 
 function LogoSection() {
-  // Medidas en unidades del viewBox del logo (ver logo-paths.ts)
-  const [vx, vy, vw, vh] = LOGO_VIEWBOX.split(" ").map(Number);
-  const x = 52.5; // altura de la "o" = unidad de resguardo
-  const box = `${vx - x} ${vy - x} ${vw + 2 * x} ${vh + 2 * x}`;
-
   return (
     <Section
       n="02"
       id="logo"
-      title="La tilde es una *hoja*."
-      lead="El logotipo es la palabra “fundación” en Bricolage Grotesque Bold, con un único gesto: la tilde de la ó se convierte en una hoja. Es nuestra firma. Habla en castellano, se lee de un vistazo y resume todo lo que hacemos: algo que brota."
+      title="Logotipo"
+      lead="Nuestro logo es un personaje: un corazón que sonríe, guiña y levanta el pulgar. Lo acompañan las letras dibujadas a mano, un corazón chico y una mariposa. Es nuestra firma y no se redibuja."
     >
-      <div className="grid gap-4 md:grid-cols-5">
-        <div className="grid place-items-center rounded-[var(--radius-card)] bg-hueso/70 p-10 md:col-span-3 md:p-16">
-          <Wordmark className="w-full max-w-[34rem]" swayLeaf />
-        </div>
-        <div className="grid place-items-center rounded-[var(--radius-card)] bg-bosque p-10 md:col-span-2">
-          <Isotipo className="size-40" bg={null} ink="var(--color-papel)" leaf="var(--color-lima)" />
-        </div>
-      </div>
-
-      <Sub title="Construcción y área de resguardo" note="x = altura de la “o”">
-        <div className="rounded-[var(--radius-card)] border border-tinta/15 bg-papel p-6 md:p-12">
-          <svg viewBox={box} className="w-full" role="img" aria-label="Área de resguardo del logotipo">
-            <rect
-              x={vx - x}
-              y={vy - x}
-              width={vw + 2 * x}
-              height={vh + 2 * x}
-              fill="var(--color-menta)"
-              opacity="0.55"
-            />
-            <rect x={vx} y={vy} width={vw} height={vh} fill="var(--color-papel)" />
-            <rect
-              x={vx}
-              y={vy}
-              width={vw}
-              height={vh}
-              fill="none"
-              stroke="var(--color-verde)"
-              strokeWidth="0.8"
-              strokeDasharray="4 3"
-            />
-            <line x1={vx} x2={vx + vw} y1={100} y2={100} stroke="var(--color-verde)" strokeWidth="0.6" />
-            <line x1={vx} x2={vx + vw} y1={100 - 52.5} y2={100 - 52.5} stroke="var(--color-verde)" strokeWidth="0.6" strokeDasharray="2 2" />
-            <path fill="var(--color-tinta)" d={WORDMARK_PATH} />
-            <path fill="var(--color-verde)" d={LEAF_PATH} />
-            {/* cotas x */}
-            {[
-              [vx - x, vy + vh / 2, vx, vy + vh / 2],
-              [vx + vw, vy + vh / 2, vx + vw + x, vy + vh / 2],
-              [vx + vw / 2, vy - x, vx + vw / 2, vy],
-              [vx + vw / 2, vy + vh, vx + vw / 2, vy + vh + x],
-            ].map(([x1, y1, x2, y2], i) => (
-              <g key={i}>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-bosque)" strokeWidth="0.8" />
-                <text
-                  x={(x1 + x2) / 2 + (x1 === x2 ? 6 : 0)}
-                  y={(y1 + y2) / 2 + (y1 === y2 ? -4 : 4)}
-                  fontSize="12"
-                  fontFamily="var(--font-mono)"
-                  textAnchor={x1 === x2 ? "start" : "middle"}
-                  fill="var(--color-bosque)"
-                >
-                  x
-                </text>
-              </g>
-            ))}
-          </svg>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <Spec k="Hoja" v="53° de inclinación, dos arcos iguales. Nunca se rota ni se reemplaza por otra forma." />
-          <Spec k="Resguardo" v="Mínimo x en los cuatro lados, donde x es la altura de la “o”." />
-          <Spec k="Tamaño mínimo" v="Logotipo: 96 px / 25 mm de ancho. Isotipo: 16 px / 6 mm." />
-        </div>
-      </Sub>
-
-      <Sub title="Versiones">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <LogoCard bg="var(--color-papel)" border label="Principal · sobre claros">
-            <Wordmark className="w-full max-w-[18rem]" />
-          </LogoCard>
-          <LogoCard bg="var(--color-bosque)" label="Sobre bosque" dark>
-            <Wordmark className="w-full max-w-[18rem]" ink="var(--color-papel)" leaf="var(--color-lima)" />
-          </LogoCard>
-          <LogoCard bg="var(--color-lima)" label="Sobre lima">
-            <Wordmark className="w-full max-w-[18rem]" ink="var(--color-bosque)" leaf="var(--color-verde)" />
-          </LogoCard>
-          <LogoCard bg="#fff" border label="Monocromo · una tinta">
-            <Wordmark className="w-full max-w-[18rem]" ink="var(--color-tinta)" leaf="var(--color-tinta)" />
-          </LogoCard>
-        </div>
-      </Sub>
-
-      <Sub title="Isotipo" note="Avatar, favicon, sellos">
-        <div className="flex flex-wrap items-end gap-6">
-          <Isotipo className="size-36" />
-          <Isotipo className="size-36" bg="var(--color-lima)" ink="var(--color-bosque)" leaf="var(--color-verde)" />
-          <div className="grid size-36 place-items-center rounded-[30px] border border-tinta/15">
-            <Isotipo className="size-36" bg={null} ink="var(--color-tinta)" leaf="var(--color-verde)" />
+      <Sub title="Versión principal" note="Siempre sobre fondo claro">
+        <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+          <div className="grid min-h-72 place-items-center border-[2.5px] border-tinta bg-blanco p-10">
+            <Logo className="!h-auto !w-full max-w-[30rem]" />
           </div>
-          <Isotipo className="size-16" />
-          <Isotipo className="size-8" />
-          <Isotipo className="size-4" />
+          <div className="grid min-h-72 place-items-center border-[2.5px] border-tinta bg-amarillo p-10">
+            <Logo className="!h-auto !w-full max-w-[18rem]" />
+          </div>
+        </div>
+      </Sub>
+
+      <Sub title="Anatomía">
+        <div className="grid grid-cols-2 gap-px border-[2.5px] border-tinta bg-tinta md:grid-cols-4">
+          <Part name="Personaje corazón" text="Rojo corazón con contorno negro, guantes blancos y zapatos azules.">
+            <Image src={personaje} alt="" className="h-auto max-h-24 w-auto" />
+          </Part>
+          <Part name="Logotipo" text="“Sonrisas del Corazón” en letras dibujadas a mano, azul logo con contorno.">
+            <Image src={letras} alt="" className="h-auto w-full max-w-[11rem]" />
+          </Part>
+          <Part name="Corazón chico" text="Acompaña a la palabra “Corazón”. Rojo corazón, sin contorno.">
+            <Heart className="size-12 text-rojo" />
+          </Part>
+          <Part name="Mariposa" text="Naranja: transformación. Es el único lugar donde va el naranja.">
+            <Image src={mariposa} alt="" className="h-auto w-20" />
+          </Part>
+        </div>
+      </Sub>
+
+      <Sub title="Isotipo" note="Para avatares, favicon y espacios chicos">
+        <div className="flex flex-wrap items-end gap-6">
+          <div className="grid size-48 place-items-center border-[2.5px] border-tinta bg-blanco p-4">
+            <Image src={personaje} alt="Isotipo: el personaje corazón" className="h-auto w-full" />
+          </div>
+          <div className="size-32 overflow-hidden border-[2.5px] border-tinta">
+            <Image src={isoAmarillo} alt="Isotipo sobre amarillo" className="size-full" />
+          </div>
+          <div className="size-20 overflow-hidden rounded-full border-[2.5px] border-tinta">
+            <Image src={isoAmarillo} alt="Isotipo en avatar circular" className="size-full" />
+          </div>
+          <p className="max-w-[34ch] font-semibold leading-snug text-tinta/75">
+            El personaje solo, sin letras, cuando el nombre ya está presente o el espacio es menor a 120 px de ancho. El avatar circular es
+            la única excepción a las esquinas rectas, porque lo imponen las redes.
+          </p>
+        </div>
+      </Sub>
+
+      <Sub title="Área de resguardo y tamaño mínimo">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div className="bg-nube p-6 md:p-12">
+            <div className="relative border-2 border-dashed border-azul-marca p-[12%]">
+              <Logo className="!h-auto !w-full" />
+              {["left-0 top-0", "right-0 top-0", "bottom-0 left-0", "bottom-0 right-0"].map((pos) => (
+                <span key={pos} className={`label absolute ${pos} grid aspect-square w-[12%] place-items-center bg-azul/40 !text-[0.6rem]`}>
+                  X
+                </span>
+              ))}
+            </div>
+          </div>
+          <ul className="space-y-4">
+            <Rule ok>
+              Dejá libre alrededor del logo un espacio <strong>X</strong> igual a la altura del corazón chico.
+            </Rule>
+            <Rule ok>
+              Tamaño mínimo: <strong>120 px</strong> de ancho en pantalla y <strong>30 mm</strong> en impresos.
+            </Rule>
+            <Rule ok>Más chico que eso, usá el isotipo.</Rule>
+          </ul>
         </div>
       </Sub>
 
       <Sub title="Usos incorrectos">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Wrong label="No rotar el logotipo">
-            <Wordmark className="w-44 -rotate-12" />
-          </Wrong>
-          <Wrong label="No deformar ni estirar">
-            <Wordmark className="w-44 scale-x-[1.45] scale-y-75" />
-          </Wrong>
-          <Wrong label="No cambiar los colores">
-            <Wordmark className="w-44" ink="#5b3fd6" leaf="#e4572e" />
-          </Wrong>
-          <Wrong label="No usar sin contraste" bg="var(--color-menta)">
-            <Wordmark className="w-44" ink="var(--color-salvia)" leaf="var(--color-salvia)" />
-          </Wrong>
-          <Wrong label="No agregar sombras ni efectos">
-            <Wordmark className="w-44 [filter:drop-shadow(4px_6px_0_#e4572e)]" />
-          </Wrong>
-          <Wrong label="No mover ni reemplazar la hoja">
-            <svg viewBox={LOGO_VIEWBOX} className="w-44" aria-hidden="true">
-              <path fill="var(--color-tinta)" d={WORDMARK_PATH} />
-              <path fill="var(--color-verde)" d={LEAF_PATH} transform="translate(-190 6) rotate(-40 360 30)" />
-            </svg>
-          </Wrong>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          {MISUSES.map((u) => (
+            <figure key={u.label}>
+              <div className={`relative grid h-40 place-items-center overflow-hidden border-[2.5px] border-tinta p-6 ${u.bg ?? "bg-blanco"}`}>
+                {u.photo && <Image src={festejo} alt="" fill sizes="300px" className="object-cover" />}
+                <Image src={logo} alt="" className="relative h-auto w-[80%] max-w-[12rem]" style={u.style} />
+                <span className="absolute right-2 top-2 grid size-7 place-items-center border-2 border-tinta bg-rojo text-blanco" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" className="size-3" fill="none">
+                    <path d="m3 3 10 10M13 3 3 13" stroke="currentColor" strokeWidth="2.4" />
+                  </svg>
+                </span>
+              </div>
+              <figcaption className="label mt-3">{u.label}</figcaption>
+            </figure>
+          ))}
         </div>
       </Sub>
     </Section>
   );
 }
 
-function Spec({ k, v }: { k: string; v: string }) {
+function Part({ name, text, children }: { name: string; text: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-hueso/70 p-5">
-      <p className="label text-verde">{k}</p>
-      <p className="mt-2 text-tinta/80">{v}</p>
+    <div className="flex flex-col bg-blanco p-5">
+      <div className="grid h-28 place-items-center">{children}</div>
+      <p className="label mt-4">{name}</p>
+      <p className="mt-2 text-sm font-semibold leading-snug text-tinta/75">{text}</p>
     </div>
   );
 }
 
-function LogoCard({
-  bg,
-  label,
-  children,
-  dark,
-  border,
-}: {
-  bg: string;
-  label: string;
-  children: ReactNode;
-  dark?: boolean;
-  border?: boolean;
-}) {
-  return (
-    <figure
-      className={`flex aspect-[16/10] flex-col justify-between rounded-[var(--radius-card)] p-6 ${border ? "border border-tinta/15" : ""}`}
-      style={{ background: bg }}
-    >
-      <div className="grid flex-1 place-items-center">{children}</div>
-      <figcaption className={`label ${dark ? "text-papel/60" : "text-tinta/60"}`}>{label}</figcaption>
-    </figure>
-  );
-}
+/* ─── 03 · Color ─────────────────────────────── */
 
-function Wrong({ label, children, bg = "var(--color-hueso)" }: { label: string; children: ReactNode; bg?: string }) {
-  return (
-    <figure className="overflow-hidden rounded-[var(--radius-card)]" style={{ background: bg }}>
-      <div className="relative grid aspect-[4/3] place-items-center">
-        {children}
-        <span className="absolute right-4 top-4 grid size-8 place-items-center rounded-full bg-tinta text-papel" aria-hidden="true">
-          <svg viewBox="0 0 16 16" className="size-3.5">
-            <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </span>
-      </div>
-      <figcaption className="border-t border-tinta/10 bg-papel px-5 py-4 font-medium">{label}</figcaption>
-    </figure>
-  );
-}
+const SHARES = [
+  ["blanco", 58],
+  ["tinta", 14],
+  ["azul", 12],
+  ["amarillo", 10],
+  ["rojo", 4],
+  ["dorado", 2],
+] as const;
 
-/* ─── 03 ─────────────────────────────────────── */
+const PAIRS = [
+  ["#111111", "#FFFFFF"],
+  ["#111111", "#FDDE55"],
+  ["#111111", "#6282B0"],
+  ["#FFFFFF", "#E10019"],
+  ["#0060A8", "#FFFFFF"],
+  ["#FFFFFF", "#6282B0"],
+] as const;
 
 function ColorSection() {
-  const primary = palette.slice(0, 4);
-  const secondary = palette.slice(4);
-  const pairs: [string, string, string, string][] = [
-    ["Tinta sobre Papel", "#0C1A13", "#F5F3EC", "Texto general"],
-    ["Lima sobre Bosque", "#D5F35B", "#0E3B2B", "Datos, botones, titulares en oscuro"],
-    ["Papel sobre Bosque", "#F5F3EC", "#0E3B2B", "Texto en secciones oscuras"],
-    ["Bosque sobre Lima", "#0E3B2B", "#D5F35B", "Llamados a la acción"],
-    ["Verde sobre Papel", "#1E7A4C", "#F5F3EC", "Palabras en itálica, enlaces"],
-    ["Bosque sobre Menta", "#0E3B2B", "#DCECDC", "Secciones de donación"],
-  ];
-  const proportions = [
-    ["Papel", 55, "#F5F3EC"],
-    ["Bosque", 20, "#0E3B2B"],
-    ["Verde", 10, "#1E7A4C"],
-    ["Lima", 8, "#D5F35B"],
-    ["Menta", 4, "#DCECDC"],
-    ["Hueso", 3, "#E9E5D8"],
-  ] as const;
-
+  const byKey = Object.fromEntries(palette.map((p) => [p.key, p]));
   return (
     <Section
       n="03"
       id="color"
-      title="Claros, con un juego de *verdes*."
-      lead="La base es siempre clara: papel cálido, nunca blanco puro. Sobre esa calma, el verde juega en tres registros: bosque para la profundidad, verde para el acento y lima para la energía. El lima es la chispa: se usa poco y donde importa."
+      title="Color"
+      lead="Colores claros, bloques planos y negro para el borde. El azul y el amarillo son los bloques; el rojo es el corazón y se reserva para lo más importante: donar."
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {primary.map((c) => (
-          <Swatch key={c.key} name={c.name} hex={c.hex} role={c.role} big />
-        ))}
-      </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {secondary.map((c) => (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {palette.map((c) => (
           <Swatch key={c.key} name={c.name} hex={c.hex} role={c.role} />
         ))}
       </div>
 
-      <Sub title="Proporción" note="En una pieza típica">
-        <div className="flex h-20 overflow-hidden rounded-[var(--radius-card)] border border-tinta/15">
-          {proportions.map(([n, v, hex]) => (
-            <div key={n} style={{ width: `${v}%`, background: hex }} title={`${n} ${v}%`} />
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {proportions.map(([n, v, hex]) => (
-            <span key={n} className="flex items-center gap-2">
-              <span className="size-3 rounded-full border border-tinta/15" style={{ background: hex }} />
-              {n} <strong className="tabular">{v}%</strong>
-            </span>
+      <Sub title="Proporción" note="Cuánto de cada color en una pieza típica">
+        <div className="flex h-20 border-[2.5px] border-tinta">
+          {SHARES.map(([k, v]) => (
+            <div
+              key={k}
+              className="relative border-r-[2.5px] border-tinta last:border-r-0"
+              style={{ width: `${v}%`, background: byKey[k].hex }}
+              title={`${byKey[k].name} ${v}%`}
+            >
+              {v >= 10 && <span className={`label absolute bottom-2 left-2 ${k === "tinta" ? "text-blanco" : ""}`}>{v}%</span>}
+            </div>
           ))}
         </div>
       </Sub>
 
-      <Sub title="Combinaciones accesibles" note="Contraste WCAG 2.2">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {pairs.map(([name, fg, bg, use]) => {
+      <Sub title="Combinaciones de texto" note="Contraste WCAG 2.1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {PAIRS.map(([fg, bg]) => {
             const r = contrast(fg, bg);
+            const lvl = wcagLevel(r);
             return (
-              <div key={name} className="overflow-hidden rounded-[var(--radius-card)] border border-tinta/10">
-                <div className="flex aspect-[16/9] items-end justify-between p-6" style={{ background: bg, color: fg }}>
-                  <span className="display text-6xl">Aa</span>
-                  <span className="label rounded-full px-2.5 py-1" style={{ boxShadow: `inset 0 0 0 1px ${fg}` }}>
-                    {wcagLevel(r)}
-                  </span>
-                </div>
-                <div className="bg-papel px-5 py-4">
-                  <p className="font-semibold">{name}</p>
-                  <p className="text-sm text-tinta/60">
-                    <span className="tabular">{r.toFixed(1).replace(".", ",")}:1</span> · {use}
-                  </p>
-                </div>
+              <div key={fg + bg} className="flex items-center justify-between gap-4 border-[2.5px] border-tinta p-5" style={{ background: bg, color: fg }}>
+                <span className="font-display text-2xl font-black">Aa</span>
+                <span className="text-right text-sm font-bold">
+                  {r.toFixed(1).replace(".", ",")}:1
+                  <br />
+                  <span className="label">{lvl === "AA grande" ? "Solo títulos" : lvl}</span>
+                </span>
               </div>
             );
           })}
         </div>
-        <p className="mt-6 max-w-[60ch] text-tinta/70">
-          Lima sobre papel o verde sobre bosque no tienen contraste suficiente para texto: usalos solo en formas,
-          ilustraciones o el marcador.
-        </p>
       </Sub>
     </Section>
   );
 }
 
-function Swatch({ name, hex, role, big }: { name: string; hex: string; role: string; big?: boolean }) {
+function Swatch({ name, hex, role }: { name: string; hex: string; role: string }) {
   const rgb = hexToRgb(hex);
   const cmyk = rgbToCmyk(rgb);
-  const dark = contrast(hex, "#0C1A13") < contrast(hex, "#F5F3EC");
+  const ink = contrast(hex, "#FFFFFF") > contrast(hex, "#111111") ? "#FFFFFF" : "#111111";
   return (
-    <figure className="overflow-hidden rounded-[var(--radius-card)] border border-tinta/10">
-      <div
-        className={`flex flex-col justify-between p-5 ${big ? "aspect-[4/5]" : "aspect-[16/9]"}`}
-        style={{ background: hex, color: dark ? "#F5F3EC" : "#0C1A13" }}
-      >
-        <p className="display text-3xl">{name}</p>
-        <p className="label opacity-70">{hex}</p>
+    <div className="border-[2.5px] border-tinta">
+      <div className="flex h-36 items-end justify-between gap-3 border-b-[2.5px] border-tinta p-4" style={{ background: hex, color: ink }}>
+        <span className="font-display text-lg font-black uppercase leading-tight">{name}</span>
+        <span className="label">{hex}</span>
       </div>
-      <figcaption className="space-y-1 bg-papel px-5 py-4 text-sm">
-        <p className="text-tinta/70">{role}</p>
-        <p className="label !text-[0.65rem] text-tinta/50">RGB {rgb.join(" ")}</p>
-        <p className="label !text-[0.65rem] text-tinta/50">CMYK {cmyk.join(" ")} (aprox.)</p>
-      </figcaption>
-    </figure>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-4 text-sm">
+        <dt className="label text-tinta/60">RGB</dt>
+        <dd className="tabular font-semibold">{rgb.join(" · ")}</dd>
+        <dt className="label text-tinta/60">CMYK</dt>
+        <dd className="tabular font-semibold">{cmyk.join(" · ")}</dd>
+        <dt className="label text-tinta/60">Uso</dt>
+        <dd className="font-semibold leading-snug">{role}</dd>
+      </dl>
+    </div>
   );
 }
 
-/* ─── 04 ─────────────────────────────────────── */
+/* ─── 04 · Tipografía ────────────────────────── */
 
 function TypeSection() {
-  const scale = [
-    ["Display XL", "Bricolage Bold", "clamp(56px, 12vw, 208px)", "0.9", "−3,4 %"],
-    ["Display L", "Bricolage Bold", "clamp(44px, 6.4vw, 104px)", "0.9", "−3,4 %"],
-    ["Titular", "Bricolage SemiBold", "clamp(30px, 4.3vw, 70px)", "1.04", "−3,5 %"],
-    ["Subtítulo", "Bricolage SemiBold", "24–28 px", "1.15", "−1 %"],
-    ["Cuerpo", "Bricolage Regular", "18–20 px", "1.35", "0"],
-    ["Etiqueta", "JetBrains Mono Medium", "11–12 px · MAYÚSCULAS", "1.2", "+9 %"],
-  ];
   return (
     <Section
       n="04"
       id="tipografia"
-      title="Una voz *fuerte* y una que susurra."
-      lead="Tres familias, cada una con un trabajo. Bricolage Grotesque es la voz principal: expresiva, con remates de carácter, ideal en tamaños enormes. Instrument Serif Itálica aparece en una sola palabra por titular, la que carga la emoción. JetBrains Mono ordena: etiquetas, cifras y datos."
+      title="Tipografía"
+      lead="Dos familias gratuitas de Google Fonts. Montserrat Black en mayúsculas para titular con fuerza; Raleway para leer con calma."
     >
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
-        <div className="rounded-[var(--radius-card)] bg-hueso/70 p-8 lg:col-span-2">
-          <p className="label text-verde">Principal · Display y texto</p>
-          <p className="display mt-6 text-[clamp(4rem,10vw,9rem)]">Aa Bb</p>
-          <p className="mt-4 text-3xl font-semibold tracking-tight">Bricolage Grotesque</p>
-          <p className="mt-2 text-tinta/70">Regular 400 · SemiBold 600 · Bold 700 · ejes opsz y wdth · Google Fonts (OFL)</p>
-          <p className="mt-6 text-xl [overflow-wrap:anywhere]">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ abcdefghijklmnñopqrstuvwxyz 0123456789 ¿?¡! áéíóú</p>
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="card p-6 md:p-8">
+          <p className="label text-azul-marca">Títulos · Montserrat Black 900</p>
+          <p className="display mt-6 text-[clamp(3rem,7vw,6rem)]">Aa Ññ</p>
+          <p className="display mt-4 text-xl [overflow-wrap:anywhere]">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ 0123456789</p>
+          <p className="mt-4 text-sm font-semibold text-tinta/75">Siempre en mayúsculas, interlineado 0,95. Un solo peso para titular.</p>
         </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex-1 rounded-[var(--radius-card)] bg-bosque p-8 text-papel">
-            <p className="label text-lima">Acento</p>
-            <p className="serif-accent mt-4 text-7xl text-lima">bueno</p>
-            <p className="mt-4 text-xl font-semibold">Instrument Serif Itálica</p>
-            <p className="mt-1 text-sm text-papel/60">Solo itálica · una palabra por titular</p>
-          </div>
-          <div className="flex-1 rounded-[var(--radius-card)] border border-tinta/15 p-8">
-            <p className="label text-verde">Datos</p>
-            <p className="mt-4 font-mono text-4xl tracking-tight">$ 12.480</p>
-            <p className="mt-4 text-xl font-semibold">JetBrains Mono</p>
-            <p className="mt-1 text-sm text-tinta/60">Etiquetas, cifras, metadatos</p>
-          </div>
+        <div className="card p-6 md:p-8" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
+          <p className="label text-azul-marca">Texto · Raleway 500</p>
+          <p className="mt-6 text-[clamp(3rem,7vw,6rem)] font-medium leading-none">Aa Ññ</p>
+          <p className="mt-4 text-xl font-medium [overflow-wrap:anywhere]">abcdefghijklmnñopqrstuvwxyz 0123456789</p>
+          <p className="mt-4 text-sm font-semibold text-tinta/75">Para párrafos, desde 16 px e interlineado 1,6. Para destacar, Montserrat Bold.</p>
         </div>
       </div>
 
-      <Sub title="La regla de la palabra en itálica">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-[var(--radius-card)] bg-menta p-8">
-            <p className="label text-verde">✓ Así</p>
-            <p className="display mt-6 text-5xl">
-              <Rich text="Cada peso, a la *vista*." />
-            </p>
-          </div>
-          <div className="rounded-[var(--radius-card)] bg-hueso/70 p-8">
-            <p className="label text-tinta/60">✕ Así no</p>
-            <p className="display mt-6 text-5xl">
-              <Rich text="*Cada* peso, *a la* *vista*." />
-            </p>
-          </div>
-        </div>
-      </Sub>
-
-      <Sub title="Escala tipográfica">
+      <Sub title="Escala">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left">
-            <thead>
-              <tr className="label text-tinta/50">
-                <th className="py-3 pr-4 font-medium">Nivel</th>
-                <th className="py-3 pr-4 font-medium">Fuente</th>
-                <th className="py-3 pr-4 font-medium">Tamaño</th>
-                <th className="py-3 pr-4 font-medium">Interlínea</th>
-                <th className="py-3 font-medium">Tracking</th>
-              </tr>
-            </thead>
+          <table className="w-full min-w-[36rem] border-collapse text-left">
             <tbody>
-              {scale.map((r) => (
-                <tr key={r[0]} className="border-t border-tinta/10">
-                  {r.map((c, i) => (
-                    <td key={i} className={`py-4 pr-4 ${i === 0 ? "font-semibold" : "text-tinta/70"}`}>
-                      {c}
-                    </td>
-                  ))}
+              {[
+                ["Título portada", "display text-5xl", "Montserrat 900 · 48–96 px"],
+                ["Título sección", "display text-4xl", "Montserrat 900 · 36–88 px"],
+                ["Subtítulo", "font-display text-2xl font-extrabold", "Montserrat 800 · 22–32 px"],
+                ["Etiqueta", "label", "Montserrat 800 · 12 px · +14 %"],
+                ["Párrafo", "text-lg", "Raleway 500 · 16–20 px"],
+              ].map(([name, cls, spec]) => (
+                <tr key={name} className="border-t-[1.5px] border-tinta/25">
+                  <td className="py-5 pr-6 align-middle">
+                    <span className={cls}>{name}</span>
+                  </td>
+                  <td className="label whitespace-nowrap py-5 text-right text-tinta/60">{spec}</td>
                 </tr>
               ))}
             </tbody>
@@ -615,339 +481,283 @@ function TypeSection() {
   );
 }
 
-/* ─── 05 ─────────────────────────────────────── */
+/* ─── 05 · Elementos gráficos ────────────────── */
 
 function Elements() {
   return (
     <Section
       n="05"
       id="elementos"
-      title="Pocos recursos, *siempre* los mismos."
-      lead="La marca se reconoce aunque no aparezca el logo, porque repite siempre el mismo puñado de gestos."
+      title="Elementos gráficos"
+      lead="Nuestro juego con el borde: bloques de color planos que se corren detrás de títulos y fotos, y líneas negras gruesas que ordenan la página. Esquinas siempre rectas."
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        <Element title="El marcador" text="Un trazo lima, como resaltador, detrás de la palabra clave. Máximo uno por pieza.">
-          <p className="display text-6xl">
-            lo{" "}
-            <span className="is-in inline-block">
-              <Marker>
-                <em className="serif-accent text-verde">bueno</em>
-              </Marker>
-            </span>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Element title="Bloque azul" text="Un cuadrado detrás de la primera letra de cada título, o desplazado detrás de una foto.">
+          <p className="display relative isolate text-[clamp(1.8rem,4vw,2.4rem)]">
+            <span className="absolute -left-3 -top-3 -z-10 size-[1.6em] bg-azul" />
+            Quiénes somos
           </p>
         </Element>
-        <Element title="La hoja" text="Viñeta, separador e ícono. Siempre a 53°, en verde, lima o salvia." dark>
-          <div className="flex items-end gap-5">
-            <Leaf className="size-24 text-lima" />
-            <Leaf className="size-14 text-verde" />
-            <Leaf className="size-8 text-salvia" />
+        <Element title="Bloque amarillo" text="Para resaltar una palabra o detrás de fotos. Nunca más de un resaltado por título.">
+          <p className="display text-[clamp(1.8rem,4vw,2.4rem)]">
+            Mis <span className="highlight is-in">recuerdos</span>
+          </p>
+        </Element>
+        <Element title="Línea negra" text="3 px. Vertical para dividir columnas, horizontal debajo de títulos. Puede pasarse de largo.">
+          <div className="relative h-24 w-full">
+            <span className="absolute left-[30%] top-0 h-full w-[3px] bg-tinta" />
+            <span className="absolute left-0 top-1/2 h-[3px] w-[85%] bg-tinta" />
+            <span className="absolute left-[30%] top-0 size-10 -translate-x-full bg-azul" />
           </div>
         </Element>
-        <Element title="El campo de puntos" text="Visualiza el avance: cada punto es una parte de la meta. Lima lleno, papel vacío." dark>
-          <div className="grid w-full max-w-[16rem] grid-cols-10 gap-1.5" aria-hidden="true">
-            {Array.from({ length: 50 }, (_, i) => (
-              <span
-                key={i}
-                className="aspect-square rounded-full"
-                style={
-                  i < 32
-                    ? { background: "var(--color-lima)" }
-                    : ({ boxShadow: "inset 0 0 0 1.5px rgb(245 243 236 / .2)" } as CSSProperties)
-                }
-              />
-            ))}
-          </div>
+        <Element title="Sombra sólida" text="Botones y tarjetas: borde negro de 2,5 px y una sombra plana desplazada, nunca difusa.">
+          <span className="btn btn-rojo pointer-events-none">
+            <Heart className="size-4" /> Donar
+          </span>
         </Element>
-        <Element title="La marquesina" text="Banda lima levemente inclinada (−1,4°) con valores que pasan. Separa secciones con energía.">
-          <div className="w-[120%] -rotate-[1.4deg] bg-lima py-3 text-bosque">
-            <p className="display flex items-center gap-4 whitespace-nowrap px-4 text-2xl !leading-none">
-              Educación <Leaf className="size-4 text-verde" /> <em className="serif-accent">Salud</em>{" "}
-              <Leaf className="size-4 text-verde" /> Comunidad
-            </p>
-          </div>
+        <Element title="Moño dorado" text="Símbolo internacional de la lucha contra el cáncer infantil. Acompaña, no protagoniza.">
+          <Ribbon className="h-24 w-auto" />
         </Element>
-        <Element title="Grano" text="Una textura de papel muy sutil sobre los fondos planos, para que nada se sienta frío.">
-          <div className="grain relative grid size-40 place-items-center overflow-hidden rounded-3xl bg-menta">
-            <span className="label relative z-10">papel</span>
+        <Element title="Corazón y mariposa" text="El corazón rojo marca lo que más importa. La mariposa naranja aparece solo como detalle.">
+          <div className="flex items-end gap-6">
+            <Heart className="size-16 text-rojo" />
+            <Image src={mariposa} alt="" className="h-auto w-20" />
           </div>
-        </Element>
-        <Element title="Números en vivo" text="Las cifras ruedan como un cuentakilómetros. La transparencia también se anima." dark>
-          <p className="display tabular text-6xl text-lima">$ 15.432</p>
         </Element>
       </div>
+      <Sub title="Reglas">
+        <ul className="grid gap-4 md:grid-cols-2">
+          <Rule ok>Esquinas rectas en botones, tarjetas, fotos y bloques.</Rule>
+          <Rule ok>Un bloque por título; el texto siempre por encima del bloque.</Rule>
+          <Rule ok>Mucho blanco alrededor: la página respira.</Rule>
+          <Rule ok>Colores planos, sin degradés.</Rule>
+          <Rule ok={false}>Bordes redondeados o sombras difusas.</Rule>
+          <Rule ok={false}>Más de tres colores de bloque en una misma pieza.</Rule>
+        </ul>
+      </Sub>
     </Section>
   );
 }
 
-function Element({ title, text, children, dark }: { title: string; text: string; children: ReactNode; dark?: boolean }) {
+function Element({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <figure className="overflow-hidden rounded-[var(--radius-card)] border border-tinta/10">
-      <div
-        className={`grid aspect-[16/10] place-items-center overflow-hidden p-8 ${dark ? "bg-bosque text-papel" : "bg-hueso/60"}`}
-      >
-        {children}
+    <div className="border-[2.5px] border-tinta">
+      <div className="grid min-h-44 place-items-center overflow-hidden border-b-[2.5px] border-tinta bg-blanco p-8">{children}</div>
+      <div className="p-5">
+        <p className="font-display text-lg font-black uppercase">{title}</p>
+        <p className="mt-2 font-semibold leading-snug text-tinta/75">{text}</p>
       </div>
-      <figcaption className="bg-papel px-6 py-5">
-        <p className="text-lg font-semibold">{title}</p>
-        <p className="mt-1 text-tinta/70">{text}</p>
-      </figcaption>
-    </figure>
-  );
-}
-
-/* ─── 06 ─────────────────────────────────────── */
-
-function Photography() {
-  const yes = [
-    "Luz natural, cálida, de día.",
-    "Personas reales del territorio, con consentimiento firmado (y de padres o tutores para menores).",
-    "Encuadres cercanos, a la altura de los ojos: miradas, manos, gestos.",
-    "Momentos de hacer: aprender, cocinar, jugar, construir.",
-    "Espacio libre para tipografía en al menos un tercio del cuadro.",
-  ];
-  const no = [
-    "Imágenes que muestren pobreza como espectáculo o generen lástima.",
-    "Caras de menores identificables sin autorización.",
-    "Bancos de imágenes genéricos o poses armadas.",
-    "Filtros fríos, saturados o en blanco y negro dramático.",
-    "Logos de terceros o marcas comerciales protagonistas.",
-  ];
-  return (
-    <Section
-      n="06"
-      id="fotografia"
-      title="Dignidad, *siempre*."
-      lead="Mostramos a las personas como protagonistas de su historia, nunca como receptoras pasivas. Si una foto no la publicarías con tu propia familia, no va."
-    >
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          ["Natural", "linear-gradient(135deg,#f5e7c8,#d8c39a 45%,#8aa57a)"],
-          ["Duotono marca", "linear-gradient(135deg,#0e3b2b,#1e7a4c 55%,#d5f35b)"],
-          ["Detalle", "radial-gradient(circle at 30% 35%,#f2d7b6,#c99b74 40%,#6c7f5a)"],
-        ].map(([t, g]) => (
-          <figure key={t} className="overflow-hidden rounded-[var(--radius-card)]">
-            <div className="grain relative aspect-[4/5]" style={{ background: g }}>
-              <span className="label absolute bottom-4 left-4 rounded-full bg-papel/90 px-3 py-1.5">{t}</span>
-            </div>
-          </figure>
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-tinta/60">
-        Referencias de tono y temperatura. El duotono (bosque → lima) se usa para fondos de piezas con mucho texto.
-      </p>
-      <div className="mt-12 grid gap-4 md:grid-cols-2">
-        <List title="Sí" items={yes} positive />
-        <List title="No" items={no} />
-      </div>
-    </Section>
-  );
-}
-
-function List({ title, items, positive }: { title: string; items: string[]; positive?: boolean }) {
-  return (
-    <div className={`rounded-[var(--radius-card)] p-8 ${positive ? "bg-menta" : "bg-hueso/70"}`}>
-      <p className="display text-4xl">{title}</p>
-      <ul className="mt-6 space-y-3">
-        {items.map((i) => (
-          <li key={i} className="flex gap-3">
-            <span className={`mt-1.5 size-2 shrink-0 rounded-full ${positive ? "bg-verde" : "bg-tinta/40"}`} />
-            {i}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
 
-/* ─── 07 ─────────────────────────────────────── */
+/* ─── 06 · Fotografía ────────────────────────── */
+
+function Photography() {
+  return (
+    <Section
+      n="06"
+      id="fotografia"
+      title="Fotografía"
+      lead="Fotos reales de nuestros festejos, caravanas y encuentros. Mostramos alegría, vínculo y celebración: los chicos como protagonistas, nunca como objeto de lástima."
+    >
+      <div className="grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-6">
+        <Photo src={abrazo} alt="Voluntarias abrazan a una nena con tutú." aspect="aspect-[3/4]" corner="br" sizes="(min-width: 768px) 20vw, 45vw" />
+        <Photo src={festejo} alt="Festejo de última quimio." aspect="aspect-[3/4]" block="amarillo" corner="bl" sizes="(min-width: 768px) 20vw, 45vw" />
+        <Photo src={bombonera} alt="Caravana Dorada frente a la Bombonera." aspect="aspect-[3/4]" corner="tr" sizes="(min-width: 768px) 20vw, 45vw" />
+        <Photo src={manualidades} alt="Taller de manualidades en el hospital." aspect="aspect-[3/4]" block="amarillo" corner="br" sizes="(min-width: 768px) 20vw, 45vw" />
+      </div>
+      <div className="mt-16 grid gap-10 md:grid-cols-2">
+        <ul className="space-y-4">
+          <Rule ok>Momentos reales: risas, abrazos, disfraces, celebraciones.</Rule>
+          <Rule ok>Luz natural y colores vivos, sin filtros que cambien la piel.</Rule>
+          <Rule ok>Encuadre con un bloque de color desplazado y, a veces, una línea negra.</Rule>
+          <Rule ok>Autorización firmada de madres, padres o tutores para toda imagen de menores.</Rule>
+        </ul>
+        <ul className="space-y-4">
+          <Rule ok={false}>Procedimientos médicos, dolor o llanto.</Rule>
+          <Rule ok={false}>Datos que identifiquen al chico: nombre completo, diagnóstico, hospital o sala.</Rule>
+          <Rule ok={false}>Fotos de bancos de imágenes que simulen ser nuestras.</Rule>
+          <Rule ok={false}>Esquinas redondeadas o marcos decorativos.</Rule>
+        </ul>
+      </div>
+    </Section>
+  );
+}
+
+/* ─── 07 · Voz y tono ────────────────────────── */
+
+const SAY = [
+  ["Chicos y chicas que atraviesan un tratamiento oncológico.", "Pobres nenes enfermos."],
+  ["Celebramos cada etapa superada.", "Sufren una terrible enfermedad."],
+  ["Sumate. Tu aporte se convierte en sonrisas.", "Si no ayudás, nadie lo hará."],
+  ["Acompañamos a las familias.", "Rescatamos a las familias."],
+  ["Contamos en qué usamos cada aporte.", "Confiá en nosotros."],
+] as const;
 
 function Voice() {
-  const principles = [
-    ["Cercana", "Hablamos de vos, en castellano rioplatense. Como le contarías a un amigo."],
-    ["Concreta", "Números, nombres y hechos. “Útiles para 2 chicos”, no “cambiar vidas”."],
-    ["Esperanzadora", "Contamos lo que crece, no lo que falta. Nada de culpa ni lástima."],
-    ["Breve", "Una idea por frase. Si sobra una palabra, se va."],
-  ];
-  const examples = [
-    ["Sumate.", "Colabore con nuestra noble causa."],
-    ["Con $10.000, dos chicos tienen útiles todo el año.", "Tu donación cambia vidas."],
-    ["Este mes abrimos 2 espacios nuevos en Salta.", "Gracias a la generosidad de todos seguimos creciendo."],
-    ["Marta, mamá de Luz, 9 años.", "Una beneficiaria carenciada."],
-    ["Cada peso, a la vista.", "Garantizamos la correcta administración de los fondos."],
-  ];
   return (
     <Section
       n="07"
       id="voz"
-      title="Hablamos *como* hacemos."
-      lead="El tono cambia según el canal (más cálido en redes, más preciso en un balance), pero la voz es siempre la misma."
+      title="Voz y tono"
+      lead="Hablamos como hablamos con las familias: cálidos, cercanos y claros. Usamos el voseo rioplatense. Celebramos sin minimizar y pedimos ayuda sin dar lástima."
     >
-      <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-tinta/10 sm:grid-cols-2">
-        {principles.map(([t, d]) => (
-          <div key={t} className="bg-papel p-7">
-            <p className="display text-4xl">
-              <Rich text={`*${t}*`} />
-            </p>
-            <p className="mt-3 text-tinta/70">{d}</p>
+      <div className="grid grid-cols-1 gap-px border-[2.5px] border-tinta bg-tinta sm:grid-cols-2">
+        {[
+          ["Cálida", "Cada mensaje es un abrazo."],
+          ["Festiva", "Cada logro merece festejo."],
+          ["Clara", "Frases cortas, sin tecnicismos."],
+          ["Comprometida", "Transparente con cada aporte."],
+        ].map(([t, d], i) => (
+          <div key={t} className={`min-w-0 p-5 ${i % 3 === 0 ? "bg-amarillo" : "bg-blanco"}`}>
+            <p className="display text-[clamp(1.3rem,2.4vw,1.8rem)]">{t}</p>
+            <p className="mt-2 text-sm font-semibold">{d}</p>
           </div>
         ))}
       </div>
-      <Sub title="Así sí / así no">
-        <div className="overflow-hidden rounded-[var(--radius-card)] border border-tinta/10">
-          {examples.map(([yes, no], i) => (
-            <div key={i} className={`grid sm:grid-cols-2 ${i ? "border-t border-tinta/10" : ""}`}>
-              <p className="flex gap-3 bg-menta/60 px-6 py-5 font-semibold">
-                <span className="text-verde">✓</span> {yes}
+      <Sub title="Decimos / No decimos">
+        <div className="border-t-[2.5px] border-tinta">
+          {SAY.map(([yes, no]) => (
+            <div key={yes} className="grid gap-3 border-b-[1.5px] border-tinta/25 py-5 md:grid-cols-2 md:gap-6">
+              <p className="flex items-start gap-3 font-display text-lg font-bold">
+                <Heart className="mt-1 size-4 shrink-0 text-rojo" /> {yes}
               </p>
-              <p className="flex gap-3 px-6 py-5 text-tinta/50 line-through decoration-tinta/30">
-                <span className="no-underline">✕</span> {no}
-              </p>
+              <p className="text-lg font-semibold text-tinta/55 line-through decoration-rojo decoration-2">{no}</p>
             </div>
           ))}
         </div>
       </Sub>
-      <Sub title="Palabras">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-wrap gap-2">
-            {["sumate", "juntos", "crecer", "acompañar", "comunidad", "territorio", "en vivo", "a la vista", "concreto"].map((w) => (
-              <span key={w} className="rounded-full bg-bosque px-4 py-2 font-medium text-lima">
-                {w}
-              </span>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {["carenciados", "beneficiarios", "pobrecitos", "caridad", "ayudar a los necesitados", "noble causa"].map((w) => (
-              <span key={w} className="rounded-full border border-tinta/20 px-4 py-2 text-tinta/50 line-through">
-                {w}
-              </span>
-            ))}
-          </div>
-        </div>
-      </Sub>
     </Section>
   );
 }
 
-/* ─── 08 ─────────────────────────────────────── */
+/* ─── 08 · Aplicaciones ──────────────────────── */
 
 function Applications() {
   return (
-    <Section n="08" id="aplicaciones" title="La marca, *en uso*.">
-      <div className="grid gap-4 md:grid-cols-12">
-        {/* Post */}
-        <figure className="md:col-span-7">
-          <div className="grain relative flex aspect-square flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-bosque p-[7%] text-papel">
-            <p className="label text-lima">{site.name} · Campaña 2026</p>
-            <p className="display text-[clamp(2.4rem,6vw,5.4rem)]">
-              <Rich text="Lo bueno crece si lo *compartimos*." accentClassName="serif-accent text-lima" />
+    <Section n="08" id="aplicaciones" title="Aplicaciones" lead="Así se combinan los elementos en las piezas más comunes.">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+        {/* Post cuadrado */}
+        <figure>
+          <div className="@container relative aspect-square overflow-hidden border-[2.5px] border-tinta bg-blanco p-[7%]">
+            <span className="absolute right-[6%] top-0 h-[34%] w-[22%] bg-azul" />
+            <span className="absolute bottom-0 right-[31%] top-0 w-[3px] bg-tinta" />
+            <Ribbon className="relative h-[13%] w-auto" />
+            <p className="display relative mt-[6%] text-[7.4cqw] !leading-[1]">
+              ¡Hoy
+              <br />
+              festejamos
+              <br />
+              una <span className="highlight is-in">última</span>
+              <br />
+              quimio!
             </p>
-            <div className="flex items-end justify-between">
-              <Isotipo className="size-14" bg="var(--color-lima)" ink="var(--color-bosque)" leaf="var(--color-verde)" />
-              <p className="label text-papel/60">Link en bio</p>
+            <div className="absolute bottom-[6%] left-[7%] w-[38%]">
+              <Logo className="!h-auto !w-full" />
+            </div>
+            <div className="absolute bottom-[6%] right-[6%] aspect-[3/4] w-[30%] border-[2.5px] border-tinta">
+              <Image src={festejo} alt="" fill sizes="240px" className="object-cover" />
             </div>
           </div>
-          <figcaption className="label mt-3 text-tinta/50">Post 1:1 · Instagram / LinkedIn</figcaption>
+          <figcaption className="label mt-3">Post de Instagram · 1080 × 1080</figcaption>
         </figure>
 
-        {/* Story */}
-        <figure className="md:col-span-5">
-          <div className="relative mx-auto flex aspect-[9/16] max-h-[44rem] flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-lima p-[9%] text-bosque">
-            <p className="label flex items-center gap-2">
-              <span className="live-dot" /> En vivo
-            </p>
-            <div>
-              <p className="font-medium">Llevamos recaudado</p>
-              <p className="display tabular mt-2 text-[clamp(2.2rem,4.4vw,3.6rem)]">$15.432.056</p>
-              <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-bosque/15">
-                <div className="h-full w-[77%] rounded-full bg-bosque" />
-              </div>
-              <p className="mt-2 text-sm">77% de la meta</p>
-            </div>
-            <div className="flex items-center justify-between">
-              <Wordmark className="h-6 w-auto" ink="var(--color-bosque)" leaf="var(--color-verde)" />
-              <span className="rounded-full bg-bosque px-4 py-2 text-sm font-semibold text-lima">Sumate ↑</span>
-            </div>
-          </div>
-          <figcaption className="label mt-3 text-center text-tinta/50">Historia 9:16 · contador</figcaption>
-        </figure>
-
-        {/* Tarjeta */}
-        <figure className="md:col-span-7">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex aspect-[85/55] flex-col justify-between rounded-2xl border border-tinta/15 bg-papel p-6 shadow-[0_20px_40px_-30px_rgb(12_26_19/.5)]">
-              <Wordmark className="h-7 w-auto self-start" />
-              <p className="serif-accent text-2xl text-verde">Lo bueno crece.</p>
-            </div>
-            <div className="flex aspect-[85/55] flex-col justify-between rounded-2xl bg-bosque p-6 text-papel shadow-[0_20px_40px_-30px_rgb(12_26_19/.5)]">
-              <div>
-                <p className="text-lg font-semibold">Nombre Apellido</p>
-                <p className="label mt-1 text-lima">Coordinación</p>
-              </div>
-              <div className="text-sm text-papel/70">
-                <p>{site.contact.email}</p>
-                <p>{site.contact.phone}</p>
+        <div className="flex flex-col gap-8">
+          <figure>
+            <div className="card p-6" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
+              <p className="label flex items-center gap-2">
+                <span className="live-dot text-rojo" /> En vivo
+              </p>
+              <p className="display tabular mt-3 text-4xl">$ 1.250.000</p>
+              <div className="mt-4 h-3 border-2 border-tinta">
+                <div className="h-full w-[62%] bg-rojo" />
               </div>
             </div>
-          </div>
-          <figcaption className="label mt-3 text-tinta/50">Tarjeta personal · 85 × 55 mm</figcaption>
-        </figure>
-
-        {/* Firma */}
-        <figure className="md:col-span-5">
-          <div className="rounded-[var(--radius-card)] border border-tinta/15 bg-white p-6 text-[15px]">
-            <p className="text-tinta/60">Abrazo,</p>
-            <div className="mt-4 flex items-center gap-4 border-t border-tinta/10 pt-4">
-              <Isotipo className="size-12" />
-              <div>
-                <p className="font-semibold">Nombre Apellido</p>
-                <p className="text-tinta/60">Coordinación · {site.name}</p>
-                <p className="text-verde">{site.url.replace("https://", "")}</p>
+            <figcaption className="label mt-3">Contador de campaña (ejemplo)</figcaption>
+          </figure>
+          <figure>
+            <div className="flex flex-wrap gap-4">
+              <span className="btn btn-rojo pointer-events-none">
+                Donar ahora <Arrow className="size-5" />
+              </span>
+              <span className="btn btn-blanco pointer-events-none" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
+                Sumá tu empresa
+              </span>
+            </div>
+            <figcaption className="label mt-4">Botones: rojo solo para donar</figcaption>
+          </figure>
+          <figure>
+            <div className="flex items-center gap-5 border-[2.5px] border-tinta p-5">
+              <Image src={personaje} alt="" className="h-auto w-14 shrink-0" />
+              <div className="min-w-0 border-l-[3px] border-tinta pl-5">
+                <p className="font-display font-black uppercase">{site.contact.responsible}</p>
+                <p className="text-sm font-semibold">Responsable institucional · {site.legalName}</p>
+                <p className="mt-1 text-sm font-semibold text-azul-marca [overflow-wrap:anywhere]">
+                  {site.contact.phone} · @{site.contact.instagram}
+                </p>
               </div>
             </div>
-          </div>
-          <figcaption className="label mt-3 text-tinta/50">Firma de email</figcaption>
-        </figure>
+            <figcaption className="label mt-3">Firma de email</figcaption>
+          </figure>
+        </div>
       </div>
     </Section>
   );
 }
 
-/* ─── 09 ─────────────────────────────────────── */
+/* ─── 09 · Descargas ─────────────────────────── */
+
+const FILES = [
+  ["Logo principal", "PNG transparente · 709 × 302", "/brand/logo-sonrisas-del-corazon.png"],
+  ["Logotipo (solo letras)", "PNG transparente · 539 × 180", "/brand/logotipo-letras.png"],
+  ["Personaje corazón", "PNG transparente", "/brand/personaje-corazon.png"],
+  ["Isotipo cuadrado", "PNG transparente · 512 × 512", "/brand/isotipo-corazon.png"],
+  ["Isotipo sobre amarillo", "PNG · 512 × 512 · avatares", "/brand/isotipo-sobre-amarillo.png"],
+  ["Mariposa", "PNG transparente", "/brand/mariposa.png"],
+] as const;
 
 function Downloads() {
-  const files = [
-    ["Logotipo color", "logo-color.svg"],
-    ["Logotipo sobre bosque", "logo-sobre-bosque.svg"],
-    ["Logotipo negro", "logo-negro.svg"],
-    ["Logotipo blanco", "logo-blanco.svg"],
-    ["Isotipo bosque", "isotipo-color.svg"],
-    ["Isotipo lima", "isotipo-claro.svg"],
-    ["Isotipo sin fondo", "isotipo-solo.svg"],
-  ];
   return (
-    <Section n="09" id="descargas" title="Todo, *listo* para usar." className="border-b-0">
-      <ul className="overflow-hidden rounded-[var(--radius-card)] border border-tinta/15">
-        {files.map(([label, file], i) => (
-          <li key={file} className={i ? "border-t border-tinta/10" : ""}>
-            <a
-              href={`/brand/${file}`}
-              download
-              className="group flex items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-menta"
-            >
-              <span className="font-semibold">{label}</span>
-              <span className="label flex items-center gap-3 text-tinta/50 group-hover:text-bosque">
-                SVG <span aria-hidden="true">↓</span>
+    <Section n="09" id="descargas" title="Descargas">
+      <ul className="border-t-[2.5px] border-tinta">
+        {FILES.map(([name, spec, href]) => (
+          <li key={href} className="border-b-[1.5px] border-tinta/25">
+            <a href={href} download className="group flex items-center justify-between gap-4 py-5 transition-colors hover:bg-amarillo md:px-3">
+              <span>
+                <span className="block font-display text-lg font-black uppercase">{name}</span>
+                <span className="label text-tinta/60">{spec}</span>
+              </span>
+              <span className="grid size-10 shrink-0 place-items-center border-[2.5px] border-tinta bg-blanco transition-transform group-hover:translate-y-0.5">
+                <svg viewBox="0 0 16 16" className="size-4" fill="none" aria-hidden="true">
+                  <path d="M8 2v9m0 0 3.5-3.5M8 11 4.5 7.5M3 14h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+                </svg>
               </span>
             </a>
           </li>
         ))}
+        {[
+          ["Montserrat", "https://fonts.google.com/specimen/Montserrat"],
+          ["Raleway", "https://fonts.google.com/specimen/Raleway"],
+        ].map(([name, href]) => (
+          <li key={name} className="border-b-[1.5px] border-tinta/25">
+            <a href={href} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 py-5 transition-colors hover:bg-amarillo md:px-3">
+              <span className="min-w-0">
+                <span className="block font-display text-lg font-black uppercase">Tipografía {name}</span>
+                <span className="label text-tinta/60">Google Fonts · licencia libre (OFL)</span>
+              </span>
+              <Arrow className="size-5 shrink-0 -rotate-45" />
+            </a>
+          </li>
+        ))}
       </ul>
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <PrintButton />
-        <p className="text-sm text-tinta/60">
-          Tipografías gratuitas en Google Fonts: Bricolage Grotesque, Instrument Serif y JetBrains Mono.
-        </p>
-      </div>
+      <p className="mt-10 max-w-[56ch] font-semibold leading-relaxed text-tinta/75">
+        ¿Necesitás el logo en vector (SVG o AI) para imprenta o bordado? Escribinos a{" "}
+        <a href={`mailto:${site.contact.email}`} className="ulink break-all text-azul-marca">
+          {site.contact.email}
+        </a>
+        .
+      </p>
     </Section>
   );
 }
