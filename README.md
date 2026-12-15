@@ -13,6 +13,7 @@ Next.js 16 · React 19 · Tailwind CSS 4 · listo para Vercel.
 | `/` | Home resumida, una pantalla por sección: portada, quiénes somos y misión, qué hacemos (Festejos de Últimas Quimios, Caravanas Doradas y más), impacto en vivo y donación, empresas y transparencia, preguntas frecuentes y contacto |
 | `/marca` | Manual de marca: esencia, logotipo, color, tipografía, elementos gráficos, fotografía, voz y tono, aplicaciones y descargas. Botón “Descargar PDF”. |
 | `/gracias` | Vuelta desde Mercado Pago (aprobado, pendiente, error, mensual) |
+| `/estado` | Uso interno: revisa la conexión con Mercado Pago y dice qué falta (no se indexa, no muestra claves) |
 | `/api/donar` | `POST { amount, frequency: "unica" \| "mensual" }` → `{ url }` del checkout de Mercado Pago |
 | `/api/recaudado` | Total recaudado, cantidad de donaciones, meta y última donación |
 | `/api/webhooks/mercadopago` | Recibe avisos de pagos y actualiza el contador al instante |
@@ -36,7 +37,9 @@ Las fotos están en `assets/fotos/` (salen de la presentación). Todas muestran 
 
 **Sobre el CBU:** los bancos tradicionales no ofrecen una API para leer un CBU desde una web. Lo que sí se puede conectar es la **cuenta de Mercado Pago** (su CVU): el contador lee directamente esa cuenta. Las transferencias que lleguen a otros bancos se suman a mano con `OFFLINE_TOTAL`.
 
-Sin `MP_ACCESS_TOKEN`, el contador muestra datos de ejemplo marcados como “Vista previa · datos de ejemplo”, y el botón de donar avisa que falta conectar la cuenta.
+Sin `MP_ACCESS_TOKEN`, el contador muestra datos de ejemplo marcados como “Vista previa · datos de ejemplo”, y el botón de donar avisa que las donaciones online se activan pronto y ofrece WhatsApp.
+
+**Para conectar la cuenta, seguí [MERCADOPAGO.md](MERCADOPAGO.md)** y verificá en `/estado`.
 
 ## Poner en marcha
 
@@ -49,11 +52,8 @@ npm run dev
 ### Deploy en Vercel
 
 1. Importar el repo en Vercel (framework: Next.js, sin cambios).
-2. Cargar las variables de `.env.example` en *Settings → Environment Variables*.
-3. En Mercado Pago → *Tus integraciones → Webhooks*, configurar:
-   - URL `https://TU-DOMINIO/api/webhooks/mercadopago`.
-   - Evento **Pagos**, y también **Planes y suscripciones** si se usa la donación mensual.
-   - Copiar la clave secreta a `MP_WEBHOOK_SECRET`.
+2. Conectar Mercado Pago siguiendo [MERCADOPAGO.md](MERCADOPAGO.md): credenciales, variables en Vercel y webhook.
+3. Abrir `/estado` y confirmar que diga “Lista para cobrar”.
 
 ## Marca
 

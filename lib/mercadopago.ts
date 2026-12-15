@@ -27,8 +27,16 @@ const env = {
 
 export const isMercadoPagoConfigured = () => Boolean(env.token);
 
+/** checkout = API de Mercado Pago · link = solo link de pago · off = sin conectar */
+export type PaymentsMode = "checkout" | "link" | "off";
+export const paymentsMode = (): PaymentsMode => (env.token ? "checkout" : env.paymentLink ? "link" : "off");
+
 function campaignStartISO() {
-  if (env.campaignStart) return new Date(env.campaignStart).toISOString();
+  if (env.campaignStart) {
+    // "2026-01-01" se toma como medianoche de Argentina, no de Greenwich.
+    const v = /^\d{4}-\d{2}-\d{2}$/.test(env.campaignStart) ? `${env.campaignStart}T00:00:00-03:00` : env.campaignStart;
+    return new Date(v).toISOString();
+  }
   return new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1, 3)).toISOString(); // 00:00 ART
 }
 
@@ -180,17 +188,64 @@ export async function createDonationCheckout(amount: number, origin: string) {
   return pref.init_point;
 }
 
-type Plan = { id: string; init_point: string };
+type Plan = {
+  id: string;
+  init_point: string;
+  reason?: string;
+  status?: string;
+  auto_recurring?: { frequency?: number; frequency_type?: string; transaction_amount?: number; currency_id?: string };
+};
 
-/** Donación mensual: usa un plan configurado o crea uno nuevo en Mercado Pago. */
+const MONTHLY_REASON = `Donación mensual a ${site.name}`;
+/** Planes ya creados en esta instancia, por monto. */
+const planCache = new Map<number, string>();
+
+/** Plan cargado a mano en MP_PLANES_MENSUALES para ese monto, si existe. */
+export function configuredPlan(amount: number) {
+  return parsePlans(env.monthlyPlans).get(amount) ?? null;
+}
+
+/** Busca en la cuenta un plan activo de la web con ese monto, para no duplicarlos. */
+async function findExistingPlan(amount: number) {
+  for (let offset = 0; offset < 1_000; offset += 100) {
+    const qs = new URLSearchParams({ status: "active", limit: "100", offset: String(offset) });
+    const data = await mp<{ results?: Plan[]; paging?: { total?: number } }>(`/preapproval_plan/search?${qs}`, {
+      cache: "no-store",
+    });
+    const results = data.results ?? [];
+    const hit = results.find(
+      (p) =>
+        p.reason === MONTHLY_REASON &&
+        p.auto_recurring?.transaction_amount === amount &&
+        p.auto_recurring.currency_id === "ARS" &&
+        p.auto_recurring.frequency === 1 &&
+        p.auto_recurring.frequency_type === "months",
+    );
+    if (hit) return hit.init_point;
+    if (results.length < 100 || offset + 100 >= (data.paging?.total ?? 0)) break;
+  }
+  return null;
+}
+
+/** Donación mensual: usa un plan configurado, uno ya existente o crea uno nuevo. */
 export async function createMonthlyCheckout(amount: number, origin: string) {
-  const configured = parsePlans(env.monthlyPlans).get(amount);
+  const configured = configuredPlan(amount) ?? planCache.get(amount);
   if (configured) return configured;
+
+  try {
+    const existing = await findExistingPlan(amount);
+    if (existing) {
+      planCache.set(amount, existing);
+      return existing;
+    }
+  } catch (err) {
+    console.warn("[mercadopago] no se pudieron listar los planes; se crea uno nuevo", err);
+  }
 
   const plan = await mp<Plan>("/preapproval_plan", {
     method: "POST",
     body: JSON.stringify({
-      reason: `Donación mensual a ${site.name}`,
+      reason: MONTHLY_REASON,
       auto_recurring: {
         frequency: 1,
         frequency_type: "months",
@@ -200,6 +255,7 @@ export async function createMonthlyCheckout(amount: number, origin: string) {
       back_url: origin.startsWith("https://") ? `${origin}/gracias?estado=mensual` : site.url,
     }),
   });
+  planCache.set(amount, plan.init_point);
   return plan.init_point;
 }
 
@@ -246,4 +302,177 @@ export function verifyWebhookSignature(opts: {
   const a = Buffer.from(expected);
   const b = Buffer.from(v1);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/* ─── Diagnóstico para /estado ───────────────────── */
+
+export type CheckState = "ok" | "warn" | "error" | "off";
+export type Check = { id: string; label: string; state: CheckState; detail: string };
+export type ConnectionStatus = {
+  mode: PaymentsMode;
+  /** Mercado Pago aceptó el token. */
+  connected: boolean;
+  ready: boolean;
+  testAccount: boolean;
+  webhookUrl: string;
+  checks: Check[];
+};
+
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
+
+/**
+ * Revisa la configuración y prueba la conexión con Mercado Pago sin exponer
+ * credenciales: solo informa qué está listo y qué falta.
+ */
+export async function getConnectionStatus(): Promise<ConnectionStatus> {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  const webhookUrl = `${siteUrl ?? site.url}/api/webhooks/mercadopago`;
+  const checks: Check[] = [];
+  let accountOk = false;
+  let paymentsOk = false;
+  let testAccount = false;
+
+  // 1 · Access token
+  if (!env.token) {
+    checks.push({
+      id: "token",
+      label: "Access token",
+      state: "error",
+      detail: "Falta MP_ACCESS_TOKEN. Sin él, la web no puede crear pagos ni leer lo recaudado.",
+    });
+  } else if (env.token.startsWith("TEST-")) {
+    testAccount = true;
+    checks.push({
+      id: "token",
+      label: "Access token",
+      state: "warn",
+      detail: "Es un token de prueba (TEST-…): los pagos no son reales. Para cobrar, usá el de producción (APP_USR-…).",
+    });
+  } else {
+    checks.push({ id: "token", label: "Access token", state: "ok", detail: "Cargado (credencial de producción)." });
+  }
+
+  // 2 · Cuenta
+  if (env.token) {
+    try {
+      const me = await mp<{ site_id?: string; nickname?: string }>("/users/me", { cache: "no-store" });
+      accountOk = true;
+      if (me.nickname?.toUpperCase().startsWith("TESTUSER")) testAccount = true;
+      if (me.site_id && me.site_id !== "MLA") {
+        checks.push({ id: "cuenta", label: "Cuenta de Mercado Pago", state: "warn", detail: `Conectada, pero no es de Argentina (${me.site_id}).` });
+      } else if (testAccount) {
+        checks.push({ id: "cuenta", label: "Cuenta de Mercado Pago", state: "warn", detail: "Conectada a un usuario de prueba: sirve para probar, no cobra de verdad." });
+      } else {
+        checks.push({ id: "cuenta", label: "Cuenta de Mercado Pago", state: "ok", detail: "Conectada · Argentina." });
+      }
+    } catch (err) {
+      const msg = String(err);
+      checks.push({
+        id: "cuenta",
+        label: "Cuenta de Mercado Pago",
+        state: "error",
+        detail: /\b401\b/.test(msg)
+          ? "Mercado Pago rechazó el token. Revisá que esté completo y que sea el Access Token (no la Public Key)."
+          : "No pudimos conectar con Mercado Pago. Probá de nuevo en unos minutos.",
+      });
+    }
+  } else {
+    checks.push({ id: "cuenta", label: "Cuenta de Mercado Pago", state: "off", detail: "Se verifica al cargar el token." });
+  }
+
+  // 3 · Lectura de pagos (contador)
+  const begin = campaignStartISO();
+  if (env.token && accountOk) {
+    try {
+      const qs = new URLSearchParams({ range: "date_created", begin_date: begin, end_date: "NOW", status: "approved", limit: "1" });
+      const data = await mp<MPSearch>(`/v1/payments/search?${qs}`, { cache: "no-store" });
+      paymentsOk = true;
+      checks.push({
+        id: "contador",
+        label: "Contador en vivo",
+        state: "ok",
+        detail: `Lee la cuenta: ${data.paging.total.toLocaleString("es-AR")} cobros aprobados desde el ${fmtDate(begin)}.${env.onlyWeb ? " Suma solo las donaciones hechas desde la web." : ""}`,
+      });
+    } catch {
+      checks.push({ id: "contador", label: "Contador en vivo", state: "error", detail: "El token no puede leer los pagos de la cuenta." });
+    }
+  } else if (env.token) {
+    checks.push({ id: "contador", label: "Contador en vivo", state: "error", detail: "No puede leer la cuenta hasta que Mercado Pago acepte el token." });
+  } else {
+    checks.push({ id: "contador", label: "Contador en vivo", state: "off", detail: "Mientras tanto muestra datos de ejemplo, marcados como “Vista previa”." });
+  }
+
+  // 4 · Webhook
+  checks.push(
+    env.webhookSecret
+      ? { id: "webhook", label: "Avisos de pago (webhook)", state: "ok", detail: "Clave secreta cargada: cada aviso se valida y el contador se actualiza al instante." }
+      : {
+          id: "webhook",
+          label: "Avisos de pago (webhook)",
+          state: "warn",
+          detail: "Falta MP_WEBHOOK_SECRET. El contador igual se actualiza cada 20 segundos, pero los avisos no se validan.",
+        },
+  );
+
+  // 5 · URL pública
+  checks.push(
+    siteUrl?.startsWith("https://")
+      ? { id: "url", label: "Dirección del sitio", state: "ok", detail: `${siteUrl} — la vuelta desde Mercado Pago llega a /gracias.` }
+      : {
+          id: "url",
+          label: "Dirección del sitio",
+          state: "warn",
+          detail: "Falta NEXT_PUBLIC_SITE_URL con https. Sin ella se usa la dirección de cada visita.",
+        },
+  );
+
+  // 6 · Campaña
+  const goalFromEnv = Number(process.env.CAMPAIGN_GOAL) > 0;
+  checks.push({
+    id: "campania",
+    label: "Campaña",
+    state: goalFromEnv ? "ok" : "warn",
+    detail: `Suma desde el ${fmtDate(begin)} · meta $ ${env.goal.toLocaleString("es-AR")}${goalFromEnv ? "." : " (valor de ejemplo: definí CAMPAIGN_GOAL)."}`,
+  });
+
+  // 7 · Mensual
+  const plans = parsePlans(env.monthlyPlans).size;
+  checks.push({
+    id: "mensual",
+    label: "Donación mensual",
+    state: env.token || plans ? "ok" : "off",
+    detail: plans
+      ? `${plans} plan(es) cargados en MP_PLANES_MENSUALES; el resto de los montos se crea solo.`
+      : env.token
+        ? "Cada monto crea su plan la primera vez y después se reutiliza."
+        : "Se activa con el token.",
+  });
+
+  // 8 · Link de respaldo
+  if (env.paymentLink) {
+    checks.push({
+      id: "link",
+      label: "Link de pago de respaldo",
+      state: env.token ? "ok" : "warn",
+      detail: env.token
+        ? "Cargado. Solo se usa si se quita el token."
+        : "Activo: el botón Donar abre este link. El monto lo elige quien dona en Mercado Pago y el contador no lo ve sin token.",
+    });
+  }
+
+  // El token "cargado" no alcanza si Mercado Pago lo rechaza.
+  if (env.token && !accountOk) {
+    const t = checks.find((c) => c.id === "token");
+    if (t) Object.assign(t, { state: "error", detail: "Cargado, pero Mercado Pago no lo acepta (ver abajo)." });
+  }
+
+  return {
+    mode: paymentsMode(),
+    connected: accountOk,
+    ready: Boolean(env.token) && accountOk && paymentsOk && !testAccount,
+    testAccount,
+    webhookUrl,
+    checks,
+  };
 }

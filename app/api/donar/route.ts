@@ -1,11 +1,14 @@
 import type { NextRequest } from "next/server";
 import { site } from "@/content/site";
 import {
+  configuredPlan,
   createDonationCheckout,
   createMonthlyCheckout,
   fallbackPaymentLink,
   isMercadoPagoConfigured,
 } from "@/lib/mercadopago";
+
+const contact = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent("Hola, quiero hacer una donación a Sonrisas del Corazón.")}`;
 
 export async function POST(req: NextRequest) {
   let body: { amount?: unknown; frequency?: unknown };
@@ -29,13 +32,16 @@ export async function POST(req: NextRequest) {
   }
 
   if (!isMercadoPagoConfigured()) {
-    const link = fallbackPaymentLink();
+    // Sin token: plan mensual cargado a mano o link de pago genérico, si existen.
+    const link = (frequency === "mensual" && configuredPlan(amount)) || fallbackPaymentLink();
     if (link) return Response.json({ url: link });
     return Response.json(
       {
-        error:
-          "Las donaciones online todavía no están activas (falta conectar la cuenta de Mercado Pago). Mientras tanto podés transferir al CBU o alias.",
+        error: site.transfer
+          ? "Las donaciones online se activan muy pronto. Mientras tanto podés transferir con los datos de abajo."
+          : "Las donaciones online se activan muy pronto. Mientras tanto, escribinos y te contamos cómo donar.",
         code: "not_configured",
+        contact,
       },
       { status: 503 },
     );

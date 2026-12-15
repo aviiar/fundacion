@@ -14,6 +14,7 @@ export function DonateCard() {
   const [custom, setCustom] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [contact, setContact] = useState<string | null>(null);
   const customId = useId();
 
   const amount = selected === "otro" ? Number(custom.replace(/\D/g, "")) || 0 : amounts[selected];
@@ -28,14 +29,18 @@ export function DonateCard() {
     }
     setStatus("loading");
     setMessage("");
+    setContact(null);
     try {
       const res = await fetch("/api/donar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount, frequency }),
       });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? "No pudimos iniciar el pago.");
+      const data = (await res.json()) as { url?: string; error?: string; contact?: string };
+      if (!res.ok || !data.url) {
+        if (data.contact) setContact(data.contact);
+        throw new Error(data.error ?? "No pudimos iniciar el pago.");
+      }
       window.location.assign(data.url);
     } catch (err) {
       setStatus("error");
@@ -159,9 +164,20 @@ export function DonateCard() {
       </div>
 
       {status === "error" && message && (
-        <p role="alert" className="mt-4 border-[2.5px] border-tinta bg-amarillo px-4 py-3 text-sm font-semibold">
-          {message}
-        </p>
+        <div role="alert" className="mt-4 border-[2.5px] border-tinta bg-amarillo px-4 py-3 text-sm font-semibold">
+          <p>{message}</p>
+          {contact && (
+            <a
+              href={contact}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-2 font-display font-extrabold uppercase tracking-wide underline decoration-2 underline-offset-4"
+            >
+              Escribinos por WhatsApp
+              <Arrow className="size-4" />
+            </a>
+          )}
+        </div>
       )}
     </form>
   );
