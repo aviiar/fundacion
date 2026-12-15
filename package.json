@@ -1,0 +1,27 @@
+{
+  "name": "fundacion",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "logo": "node scripts/gen-logo.mjs assets/fonts/BricolageGrotesque-Bold.ttf public/brand components/logo-paths.ts"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "opentype.js": "^1.3.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5"
+  }
+}
