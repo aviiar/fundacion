@@ -77,8 +77,11 @@ export function Footer() {
               <Link href="/#donar" className="ulink">
                 Donar
               </Link>
-              <Link href="/#empresas" className="ulink">
+              <Link href="/empresas" className="ulink">
                 Empresas
+              </Link>
+              <Link href="/preguntas" className="ulink">
+                Preguntas frecuentes
               </Link>
               <Link href="/marca" className="ulink">
                 Manual de marca

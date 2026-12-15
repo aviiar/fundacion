@@ -102,11 +102,8 @@ No. Los bancos no ofrecen una forma de que una web lea un CBU. El contador lee l
 **¿Qué suma exactamente el contador?**
 Todos los cobros **aprobados** en pesos de la cuenta desde `CAMPAIGN_START`, menos los reembolsos. Si la cuenta también recibe otros cobros (ventas, eventos), activá `MP_SOLO_WEB=true` para sumar solo lo donado desde la web (donaciones y padrinos).
 
-**¿Cómo veo a quién apadrinaron y cómo repartieron la plata?**
-En la actividad de Mercado Pago, abrí el cobro: cada categoría del combo es un ítem (por ejemplo “Juguetes para Lu · 1 año (30 %) — $ 72.000”). La referencia externa empieza con `pad-` y el nombre del perfil. Los padrinos también suman al contador.
-
-**¿Por qué no puedo apadrinar desde la web?**
-Mientras los perfiles sean de ejemplo (`ejemplo: true` en `content/padrinos.ts`), la web no cobra padrinazgos y ofrece WhatsApp. `/estado` lo avisa.
+**¿Cómo veo en qué quiere cada padrino que se use su aporte?**
+En la actividad de Mercado Pago, abrí el cobro: cada categoría del combo es un ítem (por ejemplo “Juguetes · Padrino Abrazo · 1 año (30 %) — $ 72.000”). La referencia externa empieza con `pad-` y el combo. Los padrinos también suman al contador.
 
 **¿Muestra el monto bruto o neto?**
 Bruto: lo que donó cada persona. Mercado Pago descuenta su comisión al acreditar.

@@ -19,7 +19,7 @@ export function Alliance() {
           <p className="label mb-6 flex items-center gap-3 md:mb-8">
             <span className="inline-block h-[3px] w-10 bg-tinta" /> Para empresas
           </p>
-          <BlockTitle id="empresas-title" className="text-[clamp(2rem,4.4vw,3.8rem)] !leading-[0.98] lg:text-[clamp(2rem,3.4vw,3.8rem)]">
+          <BlockTitle as="h1" id="empresas-title" className="text-[clamp(2rem,4.4vw,3.8rem)] !leading-[0.98] lg:text-[clamp(2rem,3.4vw,3.8rem)]">
             {a.title}
           </BlockTitle>
           <Reveal as="p" self delay={80} className="mt-6 max-w-[48ch] text-base leading-relaxed text-tinta/85 md:mt-8 md:text-lg">

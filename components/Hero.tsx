@@ -71,7 +71,7 @@ export function Hero() {
               Donar ahora
               <Arrow className="arrow size-5" />
             </Link>
-            <Link href="/#empresas" className="btn btn-blanco !px-5 !py-3.5 text-sm sm:text-base md:!px-6 md:!py-4" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
+            <Link href="/empresas" className="btn btn-blanco !px-5 !py-3.5 text-sm sm:text-base md:!px-6 md:!py-4" style={{ "--shadow": "var(--color-amarillo)" } as CSSProperties}>
               Sumá tu empresa
             </Link>
           </div>

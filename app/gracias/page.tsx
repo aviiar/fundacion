@@ -5,7 +5,6 @@ import type { CSSProperties } from "react";
 import { site } from "@/content/site";
 import personaje from "@/public/brand/personaje-corazon.png";
 import { Arrow, Heart, Ribbon, Rich } from "@/components/ui";
-import { perfilPorId } from "@/lib/padrinos";
 
 export const metadata: Metadata = {
   title: "Gracias",
@@ -19,7 +18,7 @@ const STATES = {
   },
   padrino: {
     title: "¡Gracias por *apadrinar*!",
-    text: "Gracias por acompañar a {nombre} durante todo un año. En unos minutos te llega el comprobante de Mercado Pago por email.",
+    text: "Ya sos parte de los padrinos de Sonrisas del Corazón: tu aporte acompaña a todos los chicos. En unos minutos te llega el comprobante de Mercado Pago por email.",
   },
   mensual: {
     title: "Sos parte, *todos* los meses.",
@@ -40,21 +39,19 @@ type Estado = keyof typeof STATES;
 export default async function Gracias({
   searchParams,
 }: {
-  searchParams: Promise<{ estado?: string; status?: string; collection_status?: string; ahijado?: string }>;
+  searchParams: Promise<{ estado?: string; status?: string; collection_status?: string }>;
 }) {
   const sp = await searchParams;
   const mp = sp.collection_status ?? sp.status;
   let estado: Estado = (sp.estado as Estado) in STATES ? (sp.estado as Estado) : "ok";
   if (mp === "rejected" || mp === "null") estado = "error";
   if (mp === "pending" || mp === "in_process") estado = "pendiente";
-  if (estado === "padrino" && !perfilPorId(sp.ahijado)) estado = "ok";
-  const nombre = perfilPorId(sp.ahijado)?.nombre ?? "";
-  const s = { ...STATES[estado], text: STATES[estado].text.replace("{nombre}", nombre) };
+  const s = STATES[estado];
   const success = estado === "ok" || estado === "mensual" || estado === "padrino";
 
   const share = encodeURIComponent(
     estado === "padrino"
-      ? `Ahora acompaño a un chico durante un año con ${site.legalName}. Sumate vos también: ${site.url}/#padrinos`
+      ? `Me sumé a los padrinos de ${site.legalName}. Sumate vos también: ${site.url}/#padrinos`
       : `Acabo de donar a ${site.legalName}. Sumate vos también: ${site.url}`,
   );
 

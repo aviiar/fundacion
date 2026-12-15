@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { site } from "@/content/site";
-import { padrinos, type Combo, type Perfil } from "@/content/padrinos";
+import { padrinos, type Combo } from "@/content/padrinos";
 import { montosDelReparto, type Reparto } from "./padrinos";
 import type { LiveTotals } from "./types";
 
@@ -198,12 +198,12 @@ export async function createDonationCheckout(amount: number, origin: string) {
 /**
  * Padrino: pago único por un año, en cuotas si quien dona quiere.
  * Cada categoría del reparto va como un ítem, así el detalle del cobro en
- * Mercado Pago muestra a quién se apadrinó y en qué se usa cada parte.
+ * Mercado Pago muestra en qué quiere que se use cada parte.
  */
-export async function createSponsorCheckout(opts: { perfil: Perfil; combo: Combo; reparto: Reparto; origin: string }) {
-  const { perfil, combo, reparto, origin } = opts;
+export async function createSponsorCheckout(opts: { combo: Combo; reparto: Reparto; origin: string }) {
+  const { combo, reparto, origin } = opts;
   const isPublic = origin.startsWith("https://");
-  const reference = `pad-${perfil.id}-${randomUUID()}`;
+  const reference = `pad-${combo.id}-${randomUUID()}`;
   const partes = montosDelReparto(combo.amount, reparto);
   const pref = await mp<Preference>("/checkout/preferences", {
     method: "POST",
@@ -211,8 +211,8 @@ export async function createSponsorCheckout(opts: { perfil: Perfil; combo: Combo
     body: JSON.stringify({
       items: partes.map((p) => ({
         id: `padrino-${p.id}`,
-        title: `${p.label} para ${perfil.nombre} · 1 año (${p.pct} %)`,
-        description: `Combo padrino ${combo.name} · ${site.legalName}`,
+        title: `${p.label} · Padrino ${combo.name} · 1 año (${p.pct} %)`,
+        description: `Padrinos de ${site.legalName}`,
         category_id: "donations",
         quantity: 1,
         currency_id: "ARS",
@@ -222,7 +222,7 @@ export async function createSponsorCheckout(opts: { perfil: Perfil; combo: Combo
       statement_descriptor: STATEMENT,
       payment_methods: { installments: padrinos.cuotas },
       back_urls: {
-        success: `${origin}/gracias?estado=padrino&ahijado=${perfil.id}`,
+        success: `${origin}/gracias?estado=padrino`,
         pending: `${origin}/gracias?estado=pendiente`,
         failure: `${origin}/gracias?estado=error`,
       },
@@ -232,7 +232,6 @@ export async function createSponsorCheckout(opts: { perfil: Perfil; combo: Combo
       metadata: {
         origen: "web",
         tipo: "padrino",
-        ahijado: perfil.id,
         combo: combo.id,
         reparto: partes.map((p) => `${p.id}:${p.pct}`).join(","),
       },
@@ -503,24 +502,14 @@ export async function getConnectionStatus(): Promise<ConnectionStatus> {
   });
 
   // 8 · Padrinos
-  checks.push(
-    padrinos.ejemplo
-      ? {
-          id: "padrinos",
-          label: "Padrinos",
-          state: "warn",
-          detail:
-            "Los perfiles son de ejemplo: la web no cobra padrinazgos y ofrece escribir por WhatsApp. Cargá los reales (con autorización de cada familia) en content/padrinos.ts y poné ejemplo: false.",
-        }
-      : {
-          id: "padrinos",
-          label: "Padrinos",
-          state: env.token ? "ok" : "off",
-          detail: env.token
-            ? `${padrinos.perfiles.length} perfiles · pago único en hasta ${padrinos.cuotas} cuotas; el reparto se ve en el detalle de cada cobro.`
-            : "Se activa con el token. Mientras tanto ofrece escribir por WhatsApp.",
-        },
-  );
+  checks.push({
+    id: "padrinos",
+    label: "Padrinos",
+    state: env.token ? "ok" : "off",
+    detail: env.token
+      ? `${padrinos.combos.length} combos anuales · pago único en hasta ${padrinos.cuotas} cuotas; el reparto se ve en el detalle de cada cobro.`
+      : "Se activa con el token. Mientras tanto ofrece escribir por WhatsApp.",
+  });
 
   // 9 · Link de respaldo
   if (env.paymentLink) {

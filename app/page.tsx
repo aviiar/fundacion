@@ -4,8 +4,6 @@ import { About } from "@/components/About";
 import { Programs } from "@/components/Initiatives";
 import { Padrinos } from "@/components/Padrinos";
 import { Support } from "@/components/Support";
-import { Alliance } from "@/components/Alliance";
-import { Faq } from "@/components/Faq";
 
 export default function Home() {
   const jsonLd = {
@@ -29,8 +27,6 @@ export default function Home() {
       <Programs />
       <Padrinos />
       <Support />
-      <Alliance />
-      <Faq />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

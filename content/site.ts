@@ -18,9 +18,17 @@ export const site = {
   nav: [
     { label: "Quiénes somos", href: "/#nosotros" },
     { label: "Qué hacemos", href: "/#que-hacemos" },
-    { label: "Padrinos", href: "/#padrinos" },
     { label: "Impacto", href: "/#impacto" },
-    { label: "Empresas", href: "/#empresas" },
+    {
+      label: "¿Querés ser parte?",
+      href: "/#padrinos",
+      children: [
+        { id: "donar", label: "Doná", href: "/#donar", detail: "Una vez o todos los meses, para todos los chicos." },
+        { id: "padrinos", label: "Sé padrino", href: "/#padrinos", detail: "Un combo de un año y vos elegís en qué se usa." },
+        { id: "empresas", label: "Empresas", href: "/empresas", detail: "Alianzas anuales con objetivos compartidos." },
+        { id: "preguntas", label: "Preguntas frecuentes", href: "/preguntas", detail: "Todo lo que necesitás saber antes de sumarte." },
+      ],
+    },
     { label: "Contacto", href: "/#contacto" },
   ],
 
@@ -135,7 +143,7 @@ export const site = {
     },
     {
       q: "¿Cómo funciona ser padrino o madrina?",
-      a: "Elegís a un chico, un combo de un año y en qué se usa: juguetes, remedios, salidas o festejos. Lo pagás una vez, en hasta 12 cuotas con tarjeta.",
+      a: "Elegís un combo de un año y en qué se usa: juguetes, remedios, salidas o festejos. Tu aporte acompaña a todos los chicos. Lo pagás una vez, en hasta 12 cuotas con tarjeta.",
     },
     {
       q: "¿Cómo se actualiza el contador?",

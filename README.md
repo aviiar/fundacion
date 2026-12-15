@@ -2,7 +2,7 @@
 
 Web institucional de la Fundación Sonrisas del Corazón: hace 16 años acompaña a niños y niñas que atraviesan tratamientos oncológicos y a sus familias.
 
-Incluye un contador de donaciones en vivo conectado a Mercado Pago, donación única y mensual, **Padrinos** (apadrinar a un chico durante un año y elegir en qué se usa la plata), una sección para empresas aliadas y el manual de marca en `/marca`.
+Incluye un contador de donaciones en vivo conectado a Mercado Pago, donación única y mensual, **Padrinos** (un combo anual para acompañar a todos los chicos, eligiendo en qué se usa la plata), una página para empresas aliadas, preguntas frecuentes y el manual de marca en `/marca`.
 
 Next.js 16 · React 19 · Tailwind CSS 4 · listo para Vercel.
 
@@ -10,12 +10,14 @@ Next.js 16 · React 19 · Tailwind CSS 4 · listo para Vercel.
 
 | Ruta | Qué es |
 | --- | --- |
-| `/` | Home resumida, una pantalla por sección: portada, quiénes somos y misión, qué hacemos (Festejos de Últimas Quimios, Caravanas Doradas y más), padrinos, impacto en vivo y donación (a la causa o a alguien especial), empresas y transparencia, preguntas frecuentes y contacto |
+| `/` | Home resumida, una pantalla por sección: portada, quiénes somos y misión, qué hacemos (Festejos de Últimas Quimios, Caravanas Doradas y más), padrinos, impacto en vivo y donación (donar o ser padrino) y contacto |
+| `/empresas` | Alianzas empresariales: propuesta, beneficios y transparencia |
+| `/preguntas` | Preguntas frecuentes (con datos estructurados para buscadores) |
 | `/marca` | Manual de marca: esencia, logotipo, color, tipografía, elementos gráficos, fotografía, voz y tono, aplicaciones y descargas. Botón “Descargar PDF”. |
 | `/gracias` | Vuelta desde Mercado Pago (aprobado, pendiente, error, mensual, padrino) |
 | `/estado` | Uso interno: revisa la conexión con Mercado Pago y dice qué falta (no se indexa, no muestra claves) |
 | `/api/donar` | `POST { amount, frequency: "unica" \| "mensual" }` → `{ url }` del checkout de Mercado Pago |
-| `/api/apadrinar` | `POST { perfil, combo, reparto }` → `{ url }`. Pago único del combo anual, con un ítem por categoría |
+| `/api/apadrinar` | `POST { combo, reparto }` → `{ url }`. Pago único del combo anual, con un ítem por categoría |
 | `/api/recaudado` | Total recaudado, cantidad de donaciones, meta y última donación |
 | `/api/webhooks/mercadopago` | Recibe avisos de pagos y actualiza el contador al instante |
 
@@ -30,21 +32,18 @@ Pendiente de completar:
 
 ## Padrinos
 
-Quien dona puede elegir **a la causa** (todos los chicos) o **a alguien especial**. En ese caso:
+Ser padrino es acompañar a **todos los chicos** de la fundación: no se apadrina a un chico en particular, todo va a la causa. En la tarjeta de donar se elige **Donar** (una vez o todos los meses) o **Ser padrino**:
 
-1. Elige un perfil (apodo, edad, qué le encanta, con qué sueña).
-2. Elige un combo de un año: Sonrisa $120.000, Abrazo $240.000 o Corazón $480.000. Es un pago único, en hasta 12 cuotas con tarjeta.
-3. Reparte la plata de a 10 % entre juguetes, remedios, salidas y festejos. Siempre suma 100 %: lo que saca de una categoría va a “Lo que más necesite”, que decide la fundación con la familia.
+1. Elige un combo de un año: Sonrisa $120.000, Abrazo $240.000 o Corazón $480.000. Es un pago único, en hasta 12 cuotas con tarjeta.
+2. Reparte la plata de a 10 % entre juguetes, remedios, salidas y festejos. Siempre suma 100 %: lo que saca de una categoría va a “Lo que más se necesite”, que decide la fundación.
 
-El reparto viaja en el pago: en Mercado Pago, cada categoría aparece como un ítem (“Juguetes para Lu · 1 año (30 %)”) y la referencia empieza con `pad-<perfil>-`. Así la fundación sabe a quién se apadrinó y en qué usar cada parte, sin base de datos.
+El reparto viaja en el pago: en Mercado Pago, cada categoría aparece como un ítem (“Juguetes · Padrino Abrazo · 1 año (30 %)”) y la referencia empieza con `pad-`. Así la fundación sabe en qué usar cada parte, sin base de datos.
 
-Todo se edita en [`content/padrinos.ts`](content/padrinos.ts): perfiles, combos, categorías y reparto inicial.
+Combos, categorías y reparto inicial se editan en [`content/padrinos.ts`](content/padrinos.ts).
 
-**Los perfiles actuales son de ejemplo** (`ejemplo: true`): se ven marcados y la web no cobra padrinazgos; ofrece escribir por WhatsApp con el detalle armado. Para activarlo:
+## Menú
 
-- Cargar los perfiles reales con **autorización escrita** de madre, padre o tutor.
-- Solo apodo, edad y gustos: sin apellido, diagnóstico, hospital ni fotos (Ley 26.061 y Ley 25.326).
-- Poner `ejemplo: false`.
+Quiénes somos, Qué hacemos, Impacto, **¿Querés ser parte?** y Contacto. “¿Querés ser parte?” despliega Doná, Sé padrino, Empresas y Preguntas frecuentes, cada una con una línea de detalle (en el celular, como botones dentro del menú). Se edita en `nav` de `content/site.ts`.
 
 Las fotos están en `assets/fotos/` (salen de la presentación). Todas muestran menores: hay que tener la autorización de las familias para publicarlas.
 

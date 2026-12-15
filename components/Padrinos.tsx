@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
-import { padrinos, type Perfil } from "@/content/padrinos";
+import { padrinos } from "@/content/padrinos";
+import { formatNumber } from "@/lib/format";
 import { Arrow, BlockTitle, Heart } from "./ui";
 import { Reveal } from "./Reveal";
-import { Monogram } from "./PadrinoBits";
-import { ApadrinarLink } from "./ApadrinarLink";
+import { CatTile } from "./PadrinoBits";
+import { ElegirCombo } from "./ElegirCombo";
 
-/* ─── Padrinos: acompañar a alguien especial durante un año ─── */
+/* ─── Padrinos: acompañar a todos los chicos con un combo anual ─── */
 
 export function Padrinos() {
   return (
@@ -37,67 +38,78 @@ export function Padrinos() {
 
           <Reveal as="p" self delay={200} className="mt-6 flex max-w-[44ch] items-start gap-2.5 border-l-[3px] border-tinta pl-4 text-sm leading-relaxed text-tinta/75 md:mt-8">
             <Heart className="mt-0.5 size-4 shrink-0 text-rojo" />
-            {padrinos.cuidado}
+            {padrinos.nota}
           </Reveal>
         </div>
 
         <div className="lg:col-span-8">
-          {padrinos.ejemplo && (
-            <p className="label mb-4 inline-flex items-center gap-2 border-2 border-tinta bg-amarillo px-2.5 py-1.5">
-              Perfiles de ejemplo
-            </p>
-          )}
-          {/* Perfiles: carrusel en el celular, grilla desde tablet */}
+          {/* Combos: carrusel en el celular, tres columnas desde tablet */}
           <ul
-            className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
-            aria-label="Chicos que buscan padrino o madrina"
+            className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
+            aria-label="Combos de padrino"
           >
-            {padrinos.perfiles.map((p, i) => (
-              <PerfilCard key={p.id} perfil={p} n={i} />
+            {padrinos.combos.map((c, i) => (
+              <ComboCard key={c.id} combo={c} n={i} />
             ))}
           </ul>
+
+          <Reveal self delay={200} className="mt-8 md:mt-10 lg:[@media(max-height:820px)]:mt-6">
+            <p className="label text-azul-marca">En qué se puede usar</p>
+            <ul className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
+              {padrinos.categorias.map((c) => (
+                <li key={c.id} className="flex items-start gap-3 border-[2.5px] border-tinta bg-blanco p-3">
+                  <CatTile id={c.id} className="size-9" iconClassName="size-5" />
+                  <span className="min-w-0 leading-tight">
+                    <span className="block font-display text-[0.8rem] font-extrabold uppercase tracking-wide md:text-sm">{c.label}</span>
+                    <span className="mt-1 block text-xs font-semibold text-tinta/65 md:text-[0.8rem]">{c.detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs font-semibold text-tinta/60 md:text-sm">
+              Lo que no repartas va a {padrinos.libre.label.toLowerCase()}: {padrinos.libre.detail.toLowerCase()}.
+            </p>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 }
 
-function PerfilCard({ perfil, n }: { perfil: Perfil; n: number }) {
+function ComboCard({ combo, n }: { combo: (typeof padrinos.combos)[number]; n: number }) {
+  const featured = n === padrinos.defaultCombo;
   return (
     <Reveal
       as="li"
       self
-      delay={80 + (n % 3) * 80}
-      className="card flex w-[78%] shrink-0 snap-start flex-col p-5 sm:w-auto lg:[@media(max-height:820px)]:p-4"
-      style={{ "--shadow": n % 2 ? "var(--color-amarillo)" : "var(--color-azul)" } as CSSProperties}
+      delay={80 + n * 80}
+      className={`card flex w-[74%] shrink-0 snap-start flex-col p-5 sm:w-auto md:p-6 lg:[@media(max-height:820px)]:p-4 ${featured ? "!bg-amarillo" : ""}`}
+      style={{ "--shadow": featured ? "var(--color-tinta)" : "var(--color-azul)" } as CSSProperties}
     >
-      <div className="flex items-center gap-4">
-        <Monogram perfil={perfil} />
-        <div className="min-w-0">
-          <h3 className="display truncate text-[1.6rem]">{perfil.nombre}</h3>
-          <p className="label mt-1 text-tinta/60">{perfil.edad} años</p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="display text-[1.5rem] md:text-[1.7rem]">{combo.name}</h3>
+        <span className="flex gap-0.5 text-rojo" aria-hidden="true">
+          {Array.from({ length: n + 1 }, (_, i) => (
+            <Heart key={i} className="size-4" />
+          ))}
+        </span>
       </div>
+      <span aria-hidden="true" className="mt-4 block h-[2.5px] w-full bg-tinta" />
 
-      <dl className="mt-5 flex-1 space-y-3 text-[0.95rem] leading-snug lg:[@media(max-height:820px)]:mt-4 lg:[@media(max-height:820px)]:space-y-2">
-        <div>
-          <dt className="label text-azul-marca">Le encanta</dt>
-          <dd className="mt-0.5 font-semibold">{perfil.leEncanta}</dd>
-        </div>
-        <div>
-          <dt className="label text-azul-marca">Sueña con</dt>
-          <dd className="mt-0.5 font-semibold">{perfil.sueno}</dd>
-        </div>
-      </dl>
+      <p className="display tabular mt-4 text-[clamp(1.9rem,8vw,2.4rem)] sm:text-[clamp(1.5rem,2.6vw,2.4rem)]">
+        ${formatNumber(combo.amount)}
+      </p>
+      <p className="mt-1 text-sm font-semibold text-tinta/75">por año · ≈ ${formatNumber(combo.amount / 12)} por mes</p>
+      <p className="mt-1 text-xs font-semibold text-tinta/60">Pago único, hasta {padrinos.cuotas} cuotas</p>
 
-      <ApadrinarLink
-        perfil={perfil.id}
-        className="btn btn-sm btn-amarillo mt-5 w-full !justify-between lg:[@media(max-height:820px)]:mt-4"
+      <ElegirCombo
+        combo={n}
+        className={`btn btn-sm mt-5 w-full !justify-between ${featured ? "btn-rojo" : "btn-amarillo"}`}
         style={{ "--shadow": "var(--color-tinta)" } as CSSProperties}
       >
-        <span className="truncate">Apadrinar a {perfil.nombre}</span>
+        Elegir {combo.name}
         <Arrow className="arrow size-4 shrink-0" />
-      </ApadrinarLink>
+      </ElegirCombo>
     </Reveal>
   );
 }

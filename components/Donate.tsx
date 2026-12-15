@@ -4,20 +4,12 @@ import { useEffect, useId, useState, type CSSProperties, type FormEvent, type Re
 import { site } from "@/content/site";
 import { padrinos } from "@/content/padrinos";
 import { formatNumber } from "@/lib/format";
-import { elegirPerfil, setDestino, useDonar, type Destino } from "@/lib/donar-store";
-import {
-  ajustarReparto,
-  lcFirst,
-  montosDelReparto,
-  perfilPorId,
-  repartoInicial,
-  REPARTO_KEYS,
-  type Reparto,
-} from "@/lib/padrinos";
+import { setCombo, setDestino, useDonar, type Destino } from "@/lib/donar-store";
+import { ajustarReparto, montosDelReparto, repartoInicial, REPARTO_KEYS, type Reparto } from "@/lib/padrinos";
 import { Arrow, Heart, Rich } from "./ui";
-import { CAT_STYLE, CategoriaIcon, Monogram } from "./PadrinoBits";
+import { CAT_STYLE, CatTile } from "./PadrinoBits";
 
-/* ─── Tarjeta de donar: a la causa o a alguien especial (padrinos) ─── */
+/* ─── Tarjeta de donar: a la causa o ser padrino ─── */
 
 export function DonateCard() {
   const { destino } = useDonar();
@@ -45,11 +37,11 @@ export function DonateCard() {
 }
 
 const DESTINOS: { id: Destino; title: string; sub: string; icon: ReactNode }[] = [
-  { id: "causa", title: "A la causa", sub: "Para todos los chicos", icon: <Heart className="size-4 text-rojo" /> },
+  { id: "causa", title: "Donar", sub: "Una vez o todos los meses", icon: <Heart className="size-4 text-rojo" /> },
   {
     id: "padrino",
-    title: "Alguien especial",
-    sub: "Padrinos · un año",
+    title: "Ser padrino",
+    sub: "Combo anual a tu medida",
     icon: (
       <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
         <path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8Z" fill="var(--color-dorado)" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -60,7 +52,7 @@ const DESTINOS: { id: Destino; title: string; sub: string; icon: ReactNode }[] =
 
 function DestinoToggle({ destino }: { destino: Destino }) {
   return (
-    <div className="mt-5 grid grid-cols-2 gap-2.5 lg:mt-4" role="radiogroup" aria-label="¿A quién querés ayudar?">
+    <div className="mt-5 grid grid-cols-2 gap-2.5 lg:mt-4" role="radiogroup" aria-label="¿Cómo querés ayudar?">
       {DESTINOS.map((d) => {
         const on = destino === d.id;
         return (
@@ -173,7 +165,7 @@ function CausaForm({ hidden }: { hidden: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} hidden={hidden} aria-label="Donar a la causa">
+    <form onSubmit={submit} hidden={hidden} aria-label="Donar">
       {/* Única / mensual */}
       <div className="relative mt-5 grid grid-cols-2 border-[2.5px] border-tinta" role="radiogroup" aria-label="Frecuencia">
         <span
@@ -277,12 +269,10 @@ function CausaForm({ hidden }: { hidden: boolean }) {
   );
 }
 
-/* ─── Alguien especial: padrinos ─────────────── */
+/* ─── Ser padrino: combo anual y reparto ─────── */
 
 function PadrinoForm({ hidden }: { hidden: boolean }) {
-  const { perfil: perfilId } = useDonar();
-  const perfil = perfilPorId(perfilId) ?? padrinos.perfiles[0];
-  const [comboIdx, setComboIdx] = useState<number>(padrinos.defaultCombo);
+  const { combo: comboIdx } = useDonar();
   const [reparto, setReparto] = useState<Reparto>(repartoInicial);
   const checkout = useCheckout("/api/apadrinar");
 
@@ -297,46 +287,11 @@ function PadrinoForm({ hidden }: { hidden: boolean }) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    checkout.start({ perfil: perfil.id, combo: combo.id, reparto });
+    checkout.start({ combo: combo.id, reparto });
   }
 
   return (
-    <form onSubmit={submit} hidden={hidden} aria-label={`Apadrinar a ${perfil.nombre}`}>
-      {/* Perfil */}
-      <fieldset className="mt-5 lg:mt-4">
-        <legend className="label mb-2.5 flex w-full items-center justify-between gap-3 text-tinta/70 lg:mb-2">
-          Elegí a quién
-          {padrinos.ejemplo && <span className="border-2 border-tinta bg-amarillo px-1.5 py-0.5 !text-[0.58rem] text-tinta">Ejemplo</span>}
-        </legend>
-        <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
-          {padrinos.perfiles.map((p) => {
-            const on = p.id === perfil.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={on}
-                aria-label={`${p.nombre}, ${p.edad} años`}
-                onClick={() => {
-                  elegirPerfil(p.id);
-                  checkout.reset();
-                }}
-                className={`flex min-w-0 flex-col items-center gap-1.5 pt-1 transition-opacity duration-300 ${on ? "" : "opacity-55 hover:opacity-100"}`}
-              >
-                <span className={`transition-transform duration-300 ease-[var(--ease-expo)] ${on ? "-translate-x-0.5 -translate-y-0.5" : ""}`}>
-                  <Monogram perfil={p} offset={on} className="size-10 text-xl sm:size-12 sm:text-2xl lg:size-11" />
-                </span>
-                <span className="label w-full truncate text-center !text-[0.6rem] !tracking-[0.06em]">{p.nombre}</span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2.5 text-sm font-semibold leading-snug text-tinta/80 lg:mt-2" aria-live="polite">
-          <strong className="font-display font-extrabold uppercase text-tinta">{perfil.nombre}</strong>, {perfil.edad} años · sueña con{" "}
-          {lcFirst(perfil.sueno)}.
-        </p>
-      </fieldset>
-
+    <form onSubmit={submit} hidden={hidden} aria-label="Ser padrino">
       {/* Combo anual */}
       <fieldset className="mt-5 lg:mt-4">
         <legend className="label mb-2.5 text-tinta/70 lg:mb-2">Combo de un año</legend>
@@ -349,7 +304,7 @@ function PadrinoForm({ hidden }: { hidden: boolean }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => {
-                  setComboIdx(i);
+                  setCombo(i);
                   checkout.reset();
                 }}
                 className={`min-w-0 border-[2.5px] border-tinta px-1 py-2.5 text-center lg:py-2 transition-[background-color,transform,box-shadow] duration-300 ease-[var(--ease-expo)] ${
@@ -431,7 +386,7 @@ function PadrinoForm({ hidden }: { hidden: boolean }) {
         ) : (
           <>
             <span className="flex min-w-0 flex-col items-center gap-1 sm:flex-row sm:gap-2">
-              <span>Apadrinar a {perfil.nombre}</span>
+              <span>Ser padrino</span>
               <span className="tabular text-[0.85em] opacity-90 sm:text-[1em] sm:opacity-100">
                 <span className="hidden sm:inline">· </span>${formatNumber(combo.amount)}
               </span>
@@ -445,14 +400,6 @@ function PadrinoForm({ hidden }: { hidden: boolean }) {
       </SecureNote>
       {checkout.alert}
     </form>
-  );
-}
-
-function CatTile({ id }: { id: keyof Reparto }) {
-  return (
-    <span className={`grid size-8 shrink-0 place-items-center border-2 border-tinta lg:size-7 ${CAT_STYLE[id].tile}`} style={CAT_STYLE[id].tileStyle}>
-      <CategoriaIcon id={id} className="size-[1.1rem]" />
-    </span>
   );
 }
 

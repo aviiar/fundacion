@@ -1,4 +1,4 @@
-import { padrinos, type CategoriaId, type Perfil } from "@/content/padrinos";
+import { padrinos, type CategoriaId } from "@/content/padrinos";
 
 /** Porcentaje por categoría, de a 10. `libre` es lo que decide la fundación. */
 export type Reparto = Record<CategoriaId | "libre", number>;
@@ -78,10 +78,4 @@ export function describirReparto(r: Reparto) {
     .join(", ");
 }
 
-export const perfilPorId = (id: unknown): Perfil | undefined =>
-  padrinos.perfiles.find((p) => p.id === id);
-
 export const comboPorId = (id: unknown) => padrinos.combos.find((c) => c.id === id);
-
-/** "Conocer el mar" → "conocer el mar" (solo la primera letra). */
-export const lcFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

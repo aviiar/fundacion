@@ -10,9 +10,8 @@ export function Faq() {
     <section id="preguntas" className="px-5 py-16 md:px-10 md:py-24 lg:py-[clamp(2.5rem,6.5svh,6rem)]" aria-labelledby="faq-title">
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-4">
-          <BlockTitle id="faq-title" block="amarillo" className="text-[clamp(2rem,4.4vw,3.6rem)] lg:text-[clamp(2rem,3.2vw,3.6rem)]">
-            Preguntas
-            <br />
+          <BlockTitle as="h1" id="faq-title" block="amarillo" className="text-[clamp(2rem,4.4vw,3.6rem)] lg:text-[clamp(2rem,3.2vw,3.6rem)]">
+            Preguntas <br />
             frecuentes
           </BlockTitle>
         </div>

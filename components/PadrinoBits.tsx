@@ -1,36 +1,6 @@
 import type { CSSProperties } from "react";
-import type { Perfil } from "@/content/padrinos";
 import type { RepartoKey } from "@/lib/padrinos";
 import { HEART_PATH } from "./ui";
-
-/* ─── Monograma: la inicial del chico en un bloque (sin fotos) ─── */
-
-const MONO: Record<Perfil["color"], { bg: string; text: string; block: string }> = {
-  amarillo: { bg: "bg-amarillo", text: "text-tinta", block: "bg-azul" },
-  azul: { bg: "bg-azul", text: "text-tinta", block: "bg-amarillo" },
-  nube: { bg: "bg-nube", text: "text-azul-marca", block: "bg-amarillo" },
-};
-
-export function Monogram({
-  perfil,
-  className = "size-16 text-[2.1rem]",
-  offset = true,
-}: {
-  perfil: Pick<Perfil, "nombre" | "color">;
-  className?: string;
-  /** Bloque de color desplazado detrás: el juego con el borde. */
-  offset?: boolean;
-}) {
-  const c = MONO[perfil.color];
-  return (
-    <span className={`relative isolate inline-grid shrink-0 ${className}`} aria-hidden="true">
-      {offset && <span className={`absolute inset-0 -z-10 translate-x-[5px] translate-y-[5px] ${c.block}`} />}
-      <span className={`display grid place-items-center border-[2.5px] border-tinta !leading-none ${c.bg} ${c.text}`}>
-        {perfil.nombre.charAt(0)}
-      </span>
-    </span>
-  );
-}
 
 /* ─── Categorías del combo ───────────────────── */
 
@@ -100,4 +70,13 @@ export function CategoriaIcon({ id, className = "size-5" }: { id: RepartoKey; cl
         </svg>
       );
   }
+}
+
+/** Cuadradito de color con el ícono de la categoría. */
+export function CatTile({ id, className = "size-8 lg:size-7", iconClassName = "size-[1.1rem]" }: { id: RepartoKey; className?: string; iconClassName?: string }) {
+  return (
+    <span className={`grid shrink-0 place-items-center border-2 border-tinta ${className} ${CAT_STYLE[id].tile}`} style={CAT_STYLE[id].tileStyle}>
+      <CategoriaIcon id={id} className={iconClassName} />
+    </span>
+  );
 }

@@ -5,12 +5,12 @@ import { padrinos } from "@/content/padrinos";
 
 /**
  * Estado compartido entre la sección Padrinos y la tarjeta de donar:
- * "Apadrinar a Lu" deja la tarjeta en modo padrino con Lu elegida.
+ * "Quiero ser padrino" en un combo deja la tarjeta en modo padrino con ese combo.
  */
 export type Destino = "causa" | "padrino";
-type State = { destino: Destino; perfil: string };
+type State = { destino: Destino; combo: number };
 
-const initial: State = { destino: "causa", perfil: padrinos.perfiles[0].id };
+const initial: State = { destino: "causa", combo: padrinos.defaultCombo };
 let state = initial;
 const listeners = new Set<() => void>();
 
@@ -29,4 +29,5 @@ export function useDonar() {
 }
 
 export const setDestino = (destino: Destino) => set({ destino });
-export const elegirPerfil = (perfil: string) => set({ destino: "padrino", perfil });
+export const setCombo = (combo: number) => set({ combo });
+export const elegirCombo = (combo: number) => set({ destino: "padrino", combo });
